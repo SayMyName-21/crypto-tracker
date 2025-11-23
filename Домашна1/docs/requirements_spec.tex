@@ -1,0 +1,214 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{macedonian}
+
+\setmainfont{Liberation Serif}
+\setmonofont{DejaVu Sans Mono}
+
+\usepackage{hyperref}
+
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{geometry}
+\usepackage{array}
+\usepackage{setspace}
+
+\usepackage{float}
+
+\usepackage{graphicx}
+\graphicspath{ . }
+
+\geometry{margin=1in}
+\setstretch{1.2}
+
+\title{Спецификација на софтверски барања \\ \large За OHLCV Систем со Податочен Pipeline за Криптовалути}
+\author{Александар Николоски, Мартин Митевски}
+\date{\today}
+
+\begin{document}
+	
+	\maketitle
+	\tableofcontents
+	\newpage
+	
+	\section{Вовед}
+	
+	Овој документ ги претставува функционалните и нефункционалните барања за процесите на собирање на OHLCV (Open, High, Low, Close, Volume) податоци за криптовалути, нивна трансформација и pipeline на полнење на базата на податоци, кои ќе бидат развиени во текот на семестарот како дел од активностите на курсот.
+	
+	Целта на системот е автоматска валидација на достапните криптовалути и токени, утврдување на временски опсези кои недостасуваат, превземање на историски OHLCV податоци, трансформирање на превземаните податоци, и вчитување во PostgreSQL база на податоци.
+	
+	Во овој документ дефинираме кориснички сценарија, персони и наративни описи кои се однесуваат на интеракции со системот.
+	
+	\section{Преглед на системот}
+	
+	Системот процесира податоци за пазарот на криптовалутите преку API од разни берзи (на пример, Binance) и ги сместува во структурирана PostgreSQL база на податоци. Вклучува неколку фази:
+	\begin{itemize}
+		\item Откривање на симболи и валидација
+		\item Октривање на недостасувачки временски опсези во веќе-постоечките историски податоци од базата
+		\item Асинхроно собирање на OHLCV податоци
+		\item Трансформирање на податоците во унифицираната шема на базата
+		\item Масовно вчитување на податоци во базата
+	\end{itemize}
+	
+
+	\section{Персони}
+	
+	\subsection{Персона 1: Инженер за податоци}
+	
+	\noindent \textbf{Улога:} Го одржува податочниот pipeline.
+	
+	\noindent \textbf{Цели:}
+	\begin{itemize}
+		\item Осигура дека сите маркети на криптовалутите се откриени и валидирани.
+		\item Одржува конзистентни историски податоци во базата со податоци.
+		\item Детектира и се справува со недостасувачки опсези на податоците.
+	\end{itemize}
+	
+	\subsection{Персона 2: Аналитичар}
+	
+	\noindent \textbf{Улога:} Ги обработува средените OHLCV податоци.
+	
+	\noindent \textbf{Цели:}
+	\begin{itemize}
+		\item Собирање сигурни OHLCV податоци за обработка.
+		\item Пристап до средена шема за базата на податоци со точните временски опсези.
+	\end{itemize}	
+	
+	\section{Кориснички сценарија}
+	
+	\subsection*{Сценарио 1: Иницијална популација на базата со податоци (Backend Developer)}
+	\begin{enumerate}
+		\item Инженер на податоци го извршува pipeline-от за прв пат.
+		\item Системот:
+		\begin{enumerate}
+			\item Открива достапни симболи.
+			\item Потврдува кои се активни USDT спот парови.
+			\item Утврдува недостасувачки опсези.
+			\item Симнува OHLCV податоци и ги полни во базата со податоци.
+		\end{enumerate}
+	\end{enumerate}
+	
+	\subsection*{Сценарио 2: Дневно ажурирање (Backend Developer)}
+	\begin{enumerate}
+		\item Pipeline-от се извршува еднаш секој ден.
+		\item Системот:
+		\begin{enumerate}
+			\item Го зачувува последниот timestamp.
+			\item Се собираат податоците кои недостасуваат од периодот од последниот timestamp до вчера.
+			\item Ги полни новите податоци во PostgreSQL.
+		\end{enumerate}
+	\end{enumerate}
+	
+	\subsection*{Сценарио 3: Преглед на податоците (Data Analyst)}
+	\begin{enumerate}
+		\item Data Analyst ја отвора апликацијата и избира криптовалута.
+		\item Системот ги прикажува достапните податоци за таа валута низ график или табела.
+	\end{enumerate}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[scale=0.45]{diagram1.png}
+		\caption{Сценарио 3 - Преглед на податоците (Data Analyst)}
+		\label{fig:diagram1}
+	\end{figure}
+	
+	\subsection*{Сценарио 4: Подетална AI анализа (Data Analyst)}
+	\begin{enumerate}
+		\item Data Analyst ја отвора апликацијата и избира криптовалута.
+		\item Системот:
+		\begin{enumerate}
+			\item Прикажува податоците за криптовалутата.
+			\item Нуди копче за прикажување подетална AI анализа.
+		\end{enumerate}
+	\end{enumerate}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[scale=0.45]{diagram2.png}
+		\caption{Сценарио 4 - Подетална AI анализа (Data Analyst)}
+		\label{fig:diagram2}
+	\end{figure}
+	
+	\subsection*{Сценарио 5: Тестирање со ограничен број на симболи}
+	
+	\begin{enumerate}
+		\item Backend developer сака да додаде нова листа на симболи за backtesting.
+		\item Ја стартува pipeline апликацијата со параметар \texttt{--max-symbols 5}.
+		\item Системот процесира само 5 симболи и креира тест записи во базата.
+		\item Овозможува проверка на точноста на податоците пред да се скалира обработката на целата листа на симболи.
+	\end{enumerate}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[scale=0.7]{diagram3.png}
+		\caption{Сценарио 5 - Тестирање со ограничен број на симболи}
+		\label{fig:diagram3}
+	\end{figure}
+	
+
+	\section{Функционални барања}
+	
+	\subsection{Откривање симболи}
+	
+	\noindent \textbf{ФБ-1:} Системот мора да ги превземе сите достапни симболи за тргување од конфигурираната берза. 
+	 
+	\noindent \textbf{ФБ-2:} Системот мора да филтрира само активни симболи кои соодветствуваат USDT спот парови.
+	
+	\noindent \textbf{ФБ-3:} Системот мора да исклучува stablecoin парови и маркети на wrapped-токени.
+	
+	\subsection{Проверување на датум}
+	
+	\noindent \textbf{ФБ-4:} Системот мора да го провери последниот достапен timestamp за секој симбол од базата на податоци. 
+	 
+	\noindent \textbf{ФБ-5:} Системот мора да ги пресмета недостасувачките опсезите на датуми за секој симбол.
+	
+	\subsection{Преземач на OHLCV}
+	
+	\noindent \textbf{ФБ-6:} Системот мора да превзема OHLCV податоци користејќи API крајни точки на некоја берза.
+	
+	\noindent \textbf{ФБ-7:} Преземачот мора да користи асинхрони барања за брз пропусен опсег.
+	
+	\noindent \textbf{ФБ-8:} Системот мора да ги почитува ограничувања за број на барања во одреден временски период така што ќе воспостави соодветни одложувања помеѓу две последователни барања.
+	
+	\subsection{Трансформирање на податоци}
+	
+	\noindent \textbf{ФБ-9:} Трансформирањето мора да претвора чисти API листи во структурирани DataFrame-и.
+	
+	\noindent \textbf{ФБ-10:} Трансформерот море да пресметува дополнителни полиња како опсег и процент на промена.
+	
+	\subsection{Полнење на базата со податоци}
+	
+	\noindent \textbf{ФБ-11:} Полнењето мора да врши масовно (bulk) полнење на трансформирани податоци во PostgreSQL.
+	
+	\noindent \textbf{ФБ-12:} Полнењето мора да спречи дупликат записи преку примарните клучеви.
+	
+
+	\section{Нефункционални барања}
+	
+	\subsection{Перформанси}
+	
+	\noindent \textbf{НФБ-1:} Системот треба да обработува историски податоци за сите симболи во разумно време (минути на место часа).
+	
+	\noindent \textbf{НФБ-2:} Масовното (bulk) поленење мора да се оптимизира користејќи \texttt{COPY} или други соодветни еквивалентни операции.
+	
+	\subsection{Надежност}
+	
+	\noindent \textbf{НФБ-3:} Системот мора повторно да се обиде со неуспешните API повици.
+	
+	\subsection{Скалабилност}
+	
+	\noindent \textbf{НФБ-4:} Pipeline-от мора да подржува висока конкурентност користејќи асинхрони задачи.
+	
+	\noindent \textbf{НФБ-5:} Системот мора да дозволи конфигурирање на worker pool-овите.
+	
+	\subsection{Одржливост}
+	
+	\noindent \textbf{НФБ-6:} Кодот мора да биде модуларен, со секоја фаза во pipeline-от како посебна компонента.
+	
+	\noindent \textbf{НФБ-7:} Конфигурацијата мора да биде екстернализирана (на пример, преку \texttt{.env} датотека).
+	
+\end{document}
