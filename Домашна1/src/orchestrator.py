@@ -23,10 +23,10 @@ async def process_symbol(pool, semaphore, symbol: str, stats: dict):
             
             if start_date >= end_date:
                 stats['skipped'] += 1
-                logger.info(f"(>>)  {symbol}: up to date, skipping")
+                logger.info(f"(>>)  {symbol}: ажуриран, прескокни")
                 return 0
             
-            logger.info(f"(o) {symbol}: fetching from {start_date.date()} to {end_date.date()}")
+            logger.info(f"(o) {symbol}: превземање од {start_date.date()} до {end_date.date()}")
             
             async with OHLCVDownloader() as downloader:
                 candles = await downloader.fetch_range(symbol, start_date, end_date)
