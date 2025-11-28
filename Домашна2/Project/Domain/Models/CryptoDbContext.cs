@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace main.Project.Domain.Models
+namespace Domain.Models
 {
     public class CryptoDbContext : DbContext
     {

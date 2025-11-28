@@ -1,5 +1,5 @@
 ﻿using System.Linq.Expressions;
-using main.Project.Domain.Models;
+using Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Repository.Interfaces;

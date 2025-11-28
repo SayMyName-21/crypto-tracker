@@ -1,11 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "lONPIMNerAY=",
+  "dgSpecHash": "V9kzRT6v/M4=",
   "success": true,
   "projectFilePath": "C:\\Users\\Martin\\RiderProjects\\dasproekt\\Домашна2\\Project\\Web\\Web.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Martin\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.0\\microsoft.aspnetcore.openapi.10.0.0.nupkg.sha512",
-    "C:\\Users\\Martin\\.nuget\\packages\\microsoft.openapi\\2.0.0\\microsoft.openapi.2.0.0.nupkg.sha512"
+    "C:\\Users\\Martin\\.nuget\\packages\\microsoft.openapi\\2.0.0\\microsoft.openapi.2.0.0.nupkg.sha512",
+    "C:\\Users\\Martin\\.nuget\\packages\\system.text.json\\8.0.5\\system.text.json.8.0.5.nupkg.sha512"
   ],
   "logs": []
 }
