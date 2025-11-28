@@ -1,0 +1,8 @@
+C:\Users\Martin\RiderProjects\dasproekt\Домашна2\obj\Debug\net10.0\main.csproj.AssemblyReference.cache
+C:\Users\Martin\RiderProjects\dasproekt\Домашна2\obj\Debug\net10.0\rpswa.dswa.cache.json
+C:\Users\Martin\RiderProjects\dasproekt\Домашна2\obj\Debug\net10.0\main.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Martin\RiderProjects\dasproekt\Домашна2\obj\Debug\net10.0\main.AssemblyInfoInputs.cache
+C:\Users\Martin\RiderProjects\dasproekt\Домашна2\obj\Debug\net10.0\main.AssemblyInfo.cs
+C:\Users\Martin\RiderProjects\dasproekt\Домашна2\obj\Debug\net10.0\main.csproj.CoreCompileInputs.cache
+C:\Users\Martin\RiderProjects\dasproekt\Домашна2\obj\Debug\net10.0\main.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\Martin\RiderProjects\dasproekt\Домашна2\obj\Debug\net10.0\main.MvcApplicationPartsAssemblyInfo.cache

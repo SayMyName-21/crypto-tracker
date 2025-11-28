@@ -15,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 async def process_symbol(pool, semaphore, symbol: str, stats: dict):
     async with semaphore:
-        exchange_symbol = symbol
         checker = DateRangeChecker(pool)
         
         try:
@@ -23,7 +22,7 @@ async def process_symbol(pool, semaphore, symbol: str, stats: dict):
             
             if start_date >= end_date:
                 stats['skipped'] += 1
-                logger.info(f"(>>)  {symbol}: ажуриран, прескокни")
+                logger.info(f"(>>) {symbol}: ажуриран, прескокни")
                 return 0
             
             logger.info(f"(o) {symbol}: превземање од {start_date.date()} до {end_date.date()}")
@@ -78,7 +77,7 @@ async def main():
         logger.info("=" * 60)
         
         sf = SymbolFilter()
-        symbols_df = sf.fetch_and_filter_symbols(settings.max_symbols)
+        symbols_df = await sf.fetch_and_filter_symbols(pool, settings.max_symbols)
         
         if symbols_df.is_empty():
             logger.error("(X) Не се откриени симболи, исклучување")
@@ -86,6 +85,26 @@ async def main():
         
         unique_symbols = symbols_df['symbol'].unique().to_list()
         logger.info(f"(V) Најдени {len(unique_symbols)} симболи за процесирање")
+        
+        # Insert symbols into Cryptocurrencies table
+        async with pool.acquire() as conn:
+            async with conn.transaction():
+                inserted = 0
+                for sym in unique_symbols:
+                    try:
+                        result = await conn.execute("""
+                            INSERT INTO Cryptocurrencies (Symbol)
+                            VALUES ($1)
+                            ON CONFLICT (Symbol) DO NOTHING
+                        """, sym)
+        
+                        if result == "INSERT 0 1":
+                            inserted += 1
+        
+                    except Exception as e:
+                        logger.error(f"(X) Грешка при внесување на симбол '{sym}': {e}")
+        
+        logger.info(f"(DB) Внесени {inserted} нови симболи во Cryptocurrencies")
         
         logger.info("=" * 60)
         logger.info("ФИЛТРИ 2-5: Pipeline на Процесирање на Податоци")
@@ -110,8 +129,8 @@ async def main():
         logger.info(f"(::) Статистика:")
         logger.info(f"  (V) Успешни: {stats['success']}")
         logger.info(f"  (X) Неуспешни: {stats['failed']}")
-        logger.info(f"  (!)  Празни: {stats['empty']}")
-        logger.info(f"  (>>)  Прескокнати: {stats['skipped']}")
+        logger.info(f"  (!) Празни: {stats['empty']}")
+        logger.info(f"  (>>) Прескокнати: {stats['skipped']}")
         logger.info(f"  (S) Вкупно записи: {total_rows:,}")
         
         return total_rows
