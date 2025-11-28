@@ -6,11 +6,11 @@ namespace main.Models;
 
 public partial class CryptoDbContext : DbContext
 {
-    public CryptoDataContext()
+    public CryptoDbContext()
     {
     }
 
-    public CryptoDataContext(DbContextOptions<CryptoDataContext> options)
+    public CryptoDbContext(DbContextOptions<CryptoDbContext> options)
         : base(options)
     {
     }
