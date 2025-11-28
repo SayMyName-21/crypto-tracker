@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace main.Models;
+namespace Domain.Models;
 
 public partial class Cryptocurrencyprice
 {
