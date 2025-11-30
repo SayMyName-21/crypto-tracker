@@ -83,3 +83,5 @@ C:\Users\Martin\RiderProjects\dasproekt\Домашна2\Project\WebApplication\b
 C:\Users\Martin\RiderProjects\dasproekt\Домашна2\Project\WebApplication\bin\Debug\net10.0\BuildHost-netcore\tr\System.CommandLine.resources.dll
 C:\Users\Martin\RiderProjects\dasproekt\Домашна2\Project\WebApplication\bin\Debug\net10.0\BuildHost-netcore\zh-Hans\System.CommandLine.resources.dll
 C:\Users\Martin\RiderProjects\dasproekt\Домашна2\Project\WebApplication\bin\Debug\net10.0\BuildHost-netcore\zh-Hant\System.CommandLine.resources.dll
+C:\Users\Martin\RiderProjects\dasproekt\Домашна2\Project\WebApplication\bin\Debug\net10.0\WebApplication.staticwebassets.runtime.json
+C:\Users\Martin\RiderProjects\dasproekt\Домашна2\Project\WebApplication\obj\Debug\net10.0\compressed\ru8tdk0aar-{0}-zoxk28s4td-zoxk28s4td.gz
