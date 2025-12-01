@@ -1,5 +1,4 @@
 ccxt==4.1.22
-ccxt-async==1.0.0
 polars==0.19.12
 asyncpg==0.29.0
 pydantic==2.5.0

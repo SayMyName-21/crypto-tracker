@@ -11,15 +11,19 @@ class DateRangeChecker:
     async def get_last_date(self, symbol: str) -> datetime:
         """
         Го зема последниот датум за симболот. Ако не постои датумот, врати 2014-01-01
-        но исто така провери ја берзата за датум.
         """
-        query = "SELECT MAX(timestamp) FROM ohlcv WHERE symbol = $1"
+        query = """
+            SELECT MAX(cp.Timestamp) 
+            FROM CryptocurrencyPrices cp
+            JOIN Cryptocurrencies c ON c.Id = cp.CryptocurrencyId
+            WHERE c.Symbol = $1
+        """
         result = await self.db.fetchval(query, symbol)
         
         default_start = datetime(2014, 1, 1)
         
         if result:
-            logger.info(f"{symbol}: Најдени веќе-посточеки податоци до {result.date()}")
+            logger.info(f"{symbol}: Најдени веќе-постоечки податоци до {result.date()}")
             return result
         else:
             logger.info(f"{symbol}: Нема веќе-постоечки податоци; почнува од {default_start.date()}")
@@ -27,7 +31,14 @@ class DateRangeChecker:
 
     async def symbol_exists(self, symbol: str) -> bool:
         """Проверува дали симболот има било какви податоци во базата со податоци"""
-        query = "SELECT EXISTS(SELECT 1 FROM ohlcv WHERE symbol = $1)"
+        query = """
+            SELECT EXISTS(
+                SELECT 1 
+                FROM CryptocurrencyPrices cp
+                JOIN Cryptocurrencies c ON c.Id = cp.CryptocurrencyId
+                WHERE c.Symbol = $1
+            )
+        """
         return await self.db.fetchval(query, symbol)
 
     async def get_data_gap(self, symbol: str) -> tuple[datetime, datetime]:

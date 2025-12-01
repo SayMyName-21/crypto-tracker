@@ -39,7 +39,7 @@ async def main():
     parser.add_argument(
         "--truncate-db", 
         action="store_true",
-        help="Кастрење на ohlcv табелата пред извршување на benchmark"
+        help="Кастрење на CryptocurrencyPrices табелата пред извршување на benchmark"
     )
     parser.add_argument(
         "--log-level",
@@ -65,7 +65,10 @@ async def main():
         logger.warning("Кастрење на базата на податоци...")
         pool = await get_db_pool()
         async with pool.acquire() as conn:
-            await conn.execute("TRUNCATE TABLE ohlcv;")
+            # Truncate prices table first (due to foreign key)
+            await conn.execute("TRUNCATE TABLE CryptocurrencyPrices;")
+            # Optionally truncate cryptocurrencies table as well
+            await conn.execute("TRUNCATE TABLE Cryptocurrencies CASCADE;")
         logger.info("(V) Базата на податоци се скастрена")
         await pool.close()
     

@@ -1,0 +1,90 @@
+﻿using Domain.Dtos;
+using Domain.Models;
+using Microsoft.EntityFrameworkCore;
+using Repository.Interfaces;
+
+namespace Service;
+
+public class CryptoCurrenciesService
+{
+    private readonly IRepository<Cryptocurrency>  _cryptocurrenciesRepository;
+    private readonly CryptoDbContext _context;
+
+    public CryptoCurrenciesService(IRepository<Cryptocurrency> cryptocurrenciesRepository, CryptoDbContext context)
+    {
+        _cryptocurrenciesRepository = cryptocurrenciesRepository;
+        _context = context;
+    }
+
+    public async Task<List<Cryptocurrency>> GetAllCryptocurrencies()
+    {
+        return await _cryptocurrenciesRepository.GetAllAsync(selector: curr => curr);
+    }
+
+
+    public async Task<Cryptocurrency> GetCryptocurrencyByIdNotNullAsync(int id)
+    {
+        var cryptocurrency = await _cryptocurrenciesRepository.GetAsync(
+            selector: curr => curr,
+            predicate: curr => curr.Id == id);
+
+        if (cryptocurrency == null)
+        {
+            throw new KeyNotFoundException($"Cryptocurrency with id {id} not found");
+        }
+
+        return cryptocurrency;
+    }
+    
+    public async Task<Cryptocurrency> GetCryptocurrencyByIdWithAllPricesNotNullAsync(int id)
+    {
+        var cryptocurrency = await _cryptocurrenciesRepository.GetAsync(
+            selector: curr => curr,
+            predicate: curr => curr.Id == id,
+            include: curr => curr.Include(c => c.Cryptocurrencyprices));
+
+        if (cryptocurrency == null)
+        {
+            throw new KeyNotFoundException($"Cryptocurrency with id {id} not found");
+        }
+
+        return cryptocurrency;
+    }
+
+    // CryptoCurrencyService.cs
+
+    public async Task<IEnumerable<CryptocurrencyDto>> GetAllCurrenciesWithLatestPricesAsync()
+    {
+        var dtos = await _context.Cryptocurrencies
+            // LEFT JOIN the Cryptocurrencies table with the CryptocurrencyPrices table
+            .Select(currency => new
+            {
+                Currency = currency,
+                // Subquery: Find the single latest price record for the current currency
+                LatestPrice = _context.Cryptocurrencyprices
+                    .Where(price => price.Cryptocurrencyid == currency.Id)
+                    .OrderByDescending(price => price.Timestamp)
+                    .FirstOrDefault() // Takes only the very latest price
+            })
+            // Filter out currencies that have no price data
+            .Where(x => x.LatestPrice != null)
+            // Project the combined data into the DTO
+            .Select(x => new CryptocurrencyDto
+            {
+                Rank = x.Currency.Id, 
+                Name = x.Currency.Symbol, 
+                Symbol = x.Currency.Symbol,
+
+                Price = x.LatestPrice!.Close ?? 0, 
+                Volume24H = x.LatestPrice!.Volume ?? 0,
+                Change24H = x.LatestPrice!.Change ?? 0,
+            
+                MarketCap = x.LatestPrice!.Close * x.LatestPrice!.Volume ?? 0,
+                Supply = (decimal)(x.LatestPrice!.Volume * 1000)!
+            })
+            .OrderBy(dto => dto.Rank)
+            .ToListAsync(); 
+
+        return dtos;
+    }
+}
