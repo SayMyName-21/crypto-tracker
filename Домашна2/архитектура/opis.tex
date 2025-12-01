@@ -1,0 +1,120 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{macedonian}
+
+\setmainfont{Liberation Serif}
+\setmonofont{DejaVu Sans Mono}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{caption}
+\geometry{margin=2.5cm}
+\title{Архитектура на апликацијата за собирање и обработка на крипто-ohlcv податоци}
+\author{Александар Николоски, Мартин Митевски}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Овој документ ги опишува трите архитектурни нивоа на апликацијата: концептуална, извршна  и имплементациска архитектура. За секоја ниво е даден краток опис, дијаграм и насоките за имплементација.
+\end{abstract}
+
+\section{Вовед}
+Апликацијата е pipeline-ориентиран систем за собирање, валидација, трансформација и чување на историски OHLCV податоци (Open/High/Low/Close/Volume) од централизирани берзи (пример: Binance). Системот исто така служи како backend за едноставен Web UI и асинхрона AI анализа (сервер за ML/AI). Основни карактеристики се модуларноста (преку филтрите), скалабилноста (bulk load, асинхроно превземање), и одржливоста (CLI, конфигурации).
+
+\section{Концептуална архитектура}
+\subsection{Опис}
+Концептуалната архитектура ја претставува логичката поделба на системот на високо ниво. Главните компоненти се:
+\begin{itemize}
+\item \textbf{Symbol Discovery (Филтер 1)} - открива и филтрира релевантни симболи.
+\item \textbf{Date Range Checker (Филтер 2)} - одредува кои опсези недостасуваат.
+\item \textbf{OHLCV Downloader (Филтер 3)} - презема дневни свеќички од API-то.
+\item \textbf{Data Transformer (Филтер 4)} - пресметува range и процентуална промена, форматира редови.
+\item \textbf{Bulk Loader (Филтер 5)} - вчитува трансформирани податоци во PostgreSQL во bulk.
+\item \textbf{Web Server \& Web UI} - едноставен frontend за преглед на податоците.
+\item \textbf{AI Service (ops)} - асинхрон сервис за подлабока анализа (AI/ML).
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{conceptual_mk.png}
+\caption{Концептуална архитектура (филтри и сервисни компоненти).}
+\end{figure}
+
+\subsection{Употреба на апликацијата}
+Во директориумот \texttt{src/filters/} се наоѓаат филтрите соодветно pipe-and-filter архитектурниот дизајн. Секој филтер е самостојна компонента со јасно определени задачи што го олеснува рефакторирањето и тестирањето.
+
+\section{Извршна архитектура}
+\subsection{Опис}
+Извршната архитектура ја прикажува динамиката на повикувањата и начинот на извршување (синхроно, асинхроно, callback).
+\begin{itemize}
+\item \textbf{Асинхрони повици кон Exchange API}: downloader користи \texttt{ccxt.async\_support} и \texttt{asyncio} за неблокирачки (non-blocking) HTTP барања.
+\item \textbf{Синхрони bulk полнења во PostgreSQL}: кога ќе се соберат DataFrame-и, BulkLoader врши \texttt{COPY} / bulk insert во една транзиција (синхрона операција од гледна точка на DB клиентот).
+\item \textbf{Web UI \textrightarrow WebServer}: синхрон REST повик за превземање на податоци/резултати.
+\item \textbf{WebServer \textrightarrow AISvc}: асинхрон повик, и callback кога одговорот е спремен.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{execution_mk.png}
+\caption{Извршна архитектура - стрелките означуваат синхрони/асинхрони комуникации и callback повици.}
+\end{figure}
+
+\subsection{Легенда за стрелки}
+\begin{itemize}
+\item \textbf{Синхрона врска}: го означува директниот повик кога клиентот чека одговор (пример: WebUI \textrightarrow WebServer).
+\item \textbf{Асинхрона врска}: означува non-blocking или fire-and-forget повик (пример: Pipeline \textrightarrow Exchange API).
+\item \textbf{Callback / Notification}: означува дека сервисите известуваат кога работата е завршена (пример: AISvc \textrightarrow WebServer со резултат).
+\end{itemize}
+
+\subsection{Како ова е реализирано во кодот}
+\begin{itemize}
+\item \texttt{filter3\_downloader.py} користи \texttt{ccxt.async\_support} и \texttt{asyncio.sleep} за rate-limiting; циклусот за page-ирање е асинхрон.
+\item Bulk load (во \texttt{filter5\_db\_loader\_bulk.py}) користи \texttt{asyncpg.copy\_records\_to\_table()} - оттука моментот на вчитување е „синхрон“ од DB гледна точка.
+\item За callback и долга AI анализа се предвидува опционален backend worker (пример: пуштање на пораки во Redis/RQ или RabbitMQ и worker кој потоа го известува WebServer).
+\end{itemize}
+
+\section{Имплементациска архитектура}
+\subsection{Опис}
+Имплементациската архитектура ги прикажува конкретните технологии, контејнери и нивната распоредба (deployment). Предложен стек:
+\begin{itemize}
+\item \textbf{Ingest / Pipeline service}: Python 3.11+, asyncio, ccxt, polars, asyncpg. Изворни фајлови: \texttt{src/filters/*}, \texttt{src/orchestrator.py}, \texttt{src/main.py}.
+\item \textbf{Database}: PostgreSQL (persistent storage), schema во \texttt{schema.sql}.
+\item \textbf{Web Server / API}: FastAPI (Python) или Node/Express — за брз REST API и WebSocket поддршка.
+\item \textbf{Frontend}: React или Angular (на пример \texttt{Домашна2/Project/client} е Angular).
+\item \textbf{AI Service}: Python (Flask/FastAPI) или микросервис со worker queue (Redis/RQ или RabbitMQ + Celery).
+\item \textbf{Containerization}: Docker Compose за локален развој и Kubernetes за production (опционално).
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{implementation_mk.png}
+\caption{Имплементациска архитектура — контејнери/модули и нивната комуникација.}
+\end{figure}
+
+\subsection{Детали за deployment}
+\begin{itemize}
+\item \textbf{Dev}: Docker Compose со сервиси: \texttt{pipeline}, \texttt{postgres}, \texttt{webapi}, \texttt{frontend}, \texttt{aisvc}, \texttt{redis}.
+\item \textbf{Prod (опционално)}: Docker images + Kubernetes manifests (Deployment, Service, ConfigMap, Secret). Postgres може да се хостира како managed DB.
+\item \textbf{Конфигурации}: поставките за околината \texttt{.env} се читаат од \texttt{src/utils/config.py}.
+\end{itemize}
+
+\section{Mapping на компоненти на фајлове во проектот}
+\begin{itemize}
+\item \texttt{Symbol Discovery} ($\rightarrow$) \texttt{src/filters/filter1\_symbol\_discovery.py}
+\item \texttt{Date Range Checker} ($\rightarrow$) \texttt{src/filters/filter2\_date\_checker.py}
+\item \texttt{OHLCV Downloader} ($\rightarrow$) \texttt{src/filters/filter3\_downloader.py}
+\item \texttt{Data Transformer} ($\rightarrow$) \texttt{src/filters/filter4\_transformer.py}
+\item \texttt{Bulk Loader} ($\rightarrow$) \texttt{src/filters/filter5\_db\_loader\_bulk.py} / \texttt{filter5\_db\_loader.py}
+\item \texttt{DB pool} ($\rightarrow$) \texttt{src/utils/database.py}
+\item \texttt{CLI / orchestrator} ($\rightarrow$) \texttt{src/main.py}, \texttt{src/orchestrator.py}
+\item \texttt{Frontend (mockup / prototype)} ($\rightarrow$) \texttt{Домашна2/Project/client}
+\end{itemize}
+
+\section{Заклучок}
+Оваа архитектура нуди јасна поделба на одговорности, поддржува лесно тестирање и развој, и овозможува скалабилност преку паралелизација и асинхрона обработка.
+
+\end{document}
