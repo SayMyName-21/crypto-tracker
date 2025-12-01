@@ -1,7 +1,6 @@
 ﻿import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-
+import { BehaviorSubject, Observable } from 'rxjs';
 
 export interface Cryptocurrency {
   rank: number;
@@ -21,8 +20,22 @@ export class CryptoService {
   private cryptocurrenciesSubject = new BehaviorSubject<Cryptocurrency[]>([]);
   public cryptocurrencies$: Observable<Cryptocurrency[]> = this.cryptocurrenciesSubject.asObservable();
 
-  constructor() {
-    this.generateMockData(1000);
+  constructor(private http: HttpClient) {
+    this.loadCryptocurrencies();
+  }
+
+  private loadCryptocurrencies(): void {
+    this.http.get<Cryptocurrency[]>('http://localhost:5185/api/cryptocurrency/currencies')
+      .subscribe({
+        next: (data) => {
+          this.cryptocurrenciesSubject.next(data);
+        },
+        error: (error) => {
+          console.error('Error fetching cryptocurrencies:', error);
+          // Fallback to mock data if API fails
+          this.generateMockData(1000);
+        }
+      });
   }
 
   private generateMockData(count: number): void {

@@ -31,7 +31,7 @@ public class CryptoCurrencyController : ControllerBase
     [HttpGet("currencies")]
     public async Task<IActionResult> GetCurrenciesAsync()
     {
-        var currencies = await _cryptoService.GetAllCryptocurrencies();
-        return Ok(currencies);
+        var cryptocurrencies = await _cryptoService.GetAllCurrenciesWithLatestPricesAsync();
+        return Ok(cryptocurrencies);
     }
 }

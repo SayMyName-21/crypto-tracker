@@ -4,7 +4,7 @@ using Repository.Interfaces;
 using Service;
 
 var builder = Microsoft.AspNetCore.Builder.WebApplication.CreateBuilder(args);
-
+const string myCorsPolicy = "AngularCorsPolicy";
 
 // Add services to the container.
 
@@ -17,6 +17,16 @@ builder.Services.AddControllers();
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddTransient<CryptoCurrenciesService>();
 builder.Services.AddTransient<CryptoCurrenciesPricesService>();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: myCorsPolicy,
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:4200")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+});
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
 var app = builder.Build();
@@ -26,6 +36,7 @@ if (app.Environment.IsDevelopment())
 {
     // app.MapOpenApi();
 }
+app.UseCors(myCorsPolicy);
 
 app.UseHttpsRedirection();
 
