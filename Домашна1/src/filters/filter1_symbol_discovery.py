@@ -40,7 +40,7 @@ class SymbolFilter:
 
     def fetch_and_filter_symbols(self, limit: int = 1000):
         """
-        Ги превзема најактивните симболи според volume валидирајќи ги еден по еденF
+        Ги превзема најактивните симболи според volume валидирајќи ги еден по еден
         """
         try:
             logger.info(f"Превземање на пазари од {self.exchange_id}...")
