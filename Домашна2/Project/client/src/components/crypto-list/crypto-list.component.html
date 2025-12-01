@@ -25,14 +25,14 @@
           {{ formatCurrency(crypto.price, getPriceDecimals(crypto.price)) }}
         </td>
         <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-medium hidden sm:table-cell"
-            [ngClass]="crypto.change24h >= 0 ? 'text-green-400' : 'text-red-400'">
-          {{ crypto.change24h >= 0 ? '▲' : '▼' }} {{ (crypto.change24h >= 0 ? crypto.change24h : -crypto.change24h) | number:'1.2-2' }}%
+            [ngClass]="crypto.change24H >= 0 ? 'text-green-400' : 'text-red-400'">
+          {{ crypto.change24H >= 0 ? '▲' : '▼' }} {{ (crypto.change24H >= 0 ? crypto.change24H : -crypto.change24H) | number:'1.2-2' }}%
         </td>
         <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-300 hidden md:table-cell">
           {{ formatNumber(crypto.marketCap) }}
         </td>
         <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-500 hidden lg:table-cell">
-          {{ formatNumber(crypto.volume24h) }}
+          {{ formatNumber(crypto.volume24H) }}
         </td>
       </tr>
       </tbody>

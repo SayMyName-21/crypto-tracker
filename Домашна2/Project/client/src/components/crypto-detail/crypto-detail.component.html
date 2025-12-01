@@ -14,8 +14,8 @@
       <p class="text-gray-400 text-sm mb-1">Current Price</p>
       <h2 class="text-3xl font-bold text-gray-100">{{ formatCurrency(currency!.price, getPriceDecimals()) }}</h2>
       <p class="text-sm font-medium mt-1"
-         [ngClass]="currency!.change24h<0?'text-red-400':'text-green-400'">
-        {{ currency!.change24h | number:'1.2-2' }}% (24h)
+         [ngClass]="currency!.change24H<0?'text-red-400':'text-green-400'">
+        {{ currency!.change24H | number:'1.2-2' }}% (24h)
       </p>
     </div>
     <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
@@ -25,7 +25,7 @@
     </div>
     <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
       <p class="text-gray-400 text-sm mb-1">24h Trading Volume</p>
-      <h2 class="text-2xl font-bold text-gray-100">{{ formatCurrency(currency!.volume24h, 0) }}</h2>
+      <h2 class="text-2xl font-bold text-gray-100">{{ formatCurrency(currency!.volume24H, 0) }}</h2>
       <p class="text-sm text-gray-500 mt-1">Total Trading Activity</p>
     </div>
   </div>

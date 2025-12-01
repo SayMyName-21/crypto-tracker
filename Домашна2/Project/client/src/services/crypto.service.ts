@@ -8,8 +8,8 @@ export interface Cryptocurrency {
   symbol: string;
   price: number;
   marketCap: number;
-  volume24h: number;
-  change24h: number;
+  volume24H: number;
+  change24H: number;
   supply: number;
 }
 
@@ -56,8 +56,8 @@ export class CryptoService {
       const basePrice = 10000 * rankFactor * (0.5 + Math.random());
       const price = Math.max(0.0001, basePrice);
       const marketCap = 100000000000 * rankFactor * (0.5 + Math.random());
-      const volume24h = marketCap * (0.01 + Math.random() * 0.05);
-      const change24h = (Math.random() * 6) - 3;
+      const volume24H = marketCap * (0.01 + Math.random() * 0.05);
+      const change24H = (Math.random() * 6) - 3;
       const supply = Math.round(marketCap / price * (0.8 + Math.random() * 0.4));
 
       data.push({
@@ -66,8 +66,8 @@ export class CryptoService {
         symbol,
         price,
         marketCap,
-        volume24h,
-        change24h,
+        volume24H,
+        change24H,
         supply
       });
     }

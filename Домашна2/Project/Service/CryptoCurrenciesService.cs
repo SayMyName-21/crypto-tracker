@@ -71,17 +71,14 @@ public class CryptoCurrenciesService
             // Project the combined data into the DTO
             .Select(x => new CryptocurrencyDto
             {
-                // Use the data from the Currency and LatestPrice objects
                 Rank = x.Currency.Id, 
                 Name = x.Currency.Symbol, 
                 Symbol = x.Currency.Symbol,
 
-                // Mapping from the price data (use null-coalescing for nullable types)
                 Price = x.LatestPrice!.Close ?? 0, 
                 Volume24H = x.LatestPrice!.Volume ?? 0,
                 Change24H = x.LatestPrice!.Change ?? 0,
             
-                // Mock or calculate fields not directly in the schema
                 MarketCap = x.LatestPrice!.Close * x.LatestPrice!.Volume ?? 0,
                 Supply = (decimal)(x.LatestPrice!.Volume * 1000)!
             })
