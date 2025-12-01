@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Service;
 
 namespace WebApplication.Controllers;
 
@@ -6,6 +7,13 @@ namespace WebApplication.Controllers;
 [Route("api/[controller]")]
 public class CryptoCurrencyController : ControllerBase
 {
+    private readonly CryptoCurrenciesService _cryptoService;
+
+    public CryptoCurrencyController(CryptoCurrenciesService cryptoService)
+    {
+        _cryptoService = cryptoService;
+    }
+
     [HttpGet]
     public ActionResult<IEnumerable<string>> GetCurrencies()
     {
@@ -19,5 +27,11 @@ public class CryptoCurrencyController : ControllerBase
 
         // Ok() returns an HTTP 200 status code with the JSON data
         return Ok(data);
+    }
+    [HttpGet("currencies")]
+    public async Task<IActionResult> GetCurrenciesAsync()
+    {
+        var currencies = await _cryptoService.GetAllCryptocurrencies();
+        return Ok(currencies);
     }
 }
