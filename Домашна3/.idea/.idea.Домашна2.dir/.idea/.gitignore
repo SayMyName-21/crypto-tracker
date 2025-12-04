@@ -2,12 +2,15 @@
 /shelf/
 /workspace.xml
 # Rider ignored files
-/.idea.Домашна2.iml
+/.idea.Домашна3.iml
 /contentModel.xml
 /modules.xml
 /projectSettingsUpdater.xml
 # Ignored default folder with query files
 /queries/
+# Ignore intermediate build output (obj) and final binaries (bin)
+[Bb]in/
+[Oo]bj/
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
