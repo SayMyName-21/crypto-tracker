@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "xwOkYaIiNuU=",
+  "dgSpecHash": "unCldAS75Ts=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Martin\\RiderProjects\\dasproekt\\Домашна2\\Project\\Repository\\Repository.csproj",
+  "projectFilePath": "C:\\Users\\Martin\\RiderProjects\\dasproektdomasno3\\Домашна2\\Project\\Repository\\Repository.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Martin\\.nuget\\packages\\microsoft.entityframeworkcore\\10.0.0\\microsoft.entityframeworkcore.10.0.0.nupkg.sha512",
     "C:\\Users\\Martin\\.nuget\\packages\\microsoft.entityframeworkcore.abstractions\\10.0.0\\microsoft.entityframeworkcore.abstractions.10.0.0.nupkg.sha512",

@@ -1,0 +1,74 @@
+﻿<div *ngIf="currency">
+  <button
+    (click)="goBack()"
+    class="flex items-center text-sm font-medium text-green-400 hover:text-green-300 mb-6 transition-colors duration-200 p-2 -ml-2">
+    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+    </svg>
+    Back to Market List
+  </button>
+
+  <!-- Key Metrics Card -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+      <p class="text-gray-400 text-sm mb-1">Current Price</p>
+      <h2 class="text-3xl font-bold text-gray-100">{{ formatCurrency(currency!.price, getPriceDecimals()) }}</h2>
+      <p class="text-sm font-medium mt-1"
+         [ngClass]="currency!.change24H<0?'text-red-400':'text-green-400'">
+        {{ currency!.change24H | number:'1.2-2' }}% (24h)
+      </p>
+    </div>
+    <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+      <p class="text-gray-400 text-sm mb-1">Market Cap</p>
+      <h2 class="text-2xl font-bold text-gray-100">{{ formatCurrency(currency!.marketCap, 0) }}</h2>
+      <p class="text-sm text-gray-500 mt-1">Rank #{{ currency!.rank }}</p>
+    </div>
+    <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+      <p class="text-gray-400 text-sm mb-1">24h Trading Volume</p>
+      <h2 class="text-2xl font-bold text-gray-100">{{ formatCurrency(currency!.volume24H, 0) }}</h2>
+      <p class="text-sm text-gray-500 mt-1">Total Trading Activity</p>
+    </div>
+  </div>
+
+  <!-- Price Graph Area -->
+  <div class="bg-gray-800 p-6 rounded-xl shadow-lg mb-8">
+    <h3 class="text-xl font-semibold text-gray-100 mb-4">Price History (7 Days)</h3>
+    <div class="graph-placeholder rounded-lg">
+      <!-- Simulated Price Line -->
+      <div class="simulated-line"></div>
+      <div class="absolute top-2 right-2 text-2xl font-mono text-green-400">📈</div>
+      <div class="absolute bottom-2 left-4 text-xs text-gray-500">Day 1</div>
+      <div class="absolute bottom-2 right-4 text-xs text-gray-500">Day 7</div>
+      <div class="absolute top-2 left-4 text-xs text-gray-500">High Price</div>
+    </div>
+    <div class="flex justify-center mt-4 space-x-2">
+      <button class="px-3 py-1 text-xs bg-green-600 rounded-full text-white">7D</button>
+      <button class="px-3 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded-full text-gray-300">24H</button>
+      <button class="px-3 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded-full text-gray-300">1M</button>
+      <button class="px-3 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded-full text-gray-300">ALL</button>
+    </div>
+  </div>
+
+  <!-- Additional Details Table -->
+  <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+    <h3 class="text-xl font-semibold text-gray-100 mb-4">Tokenomics & Supply</h3>
+    <div class="divide-y divide-gray-700">
+      <div class="flex justify-between py-3">
+        <span class="text-gray-400">Circulating Supply</span>
+        <span class="font-medium text-gray-100">{{ formatNumber(currency!.supply) }} {{ currency!.symbol }}</span>
+      </div>
+      <div class="flex justify-between py-3">
+        <span class="text-gray-400">Max Supply</span>
+        <span class="font-medium text-gray-100">{{ formatNumber(getMaxSupply()) }} {{ currency!.symbol }}</span>
+      </div>
+      <div class="flex justify-between py-3">
+        <span class="text-gray-400">All-Time High</span>
+        <span class="font-medium text-gray-100">{{ formatCurrency(getAllTimeHigh(), getPriceDecimals()) }}</span>
+      </div>
+      <div class="flex justify-between py-3">
+        <span class="text-gray-400">Blockchain</span>
+        <span class="font-medium text-gray-100">Simulated Layer 1 Protocol</span>
+      </div>
+    </div>
+  </div>
+</div>
