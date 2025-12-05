@@ -126,6 +126,10 @@ public class DataFillerService
                 .Where(s => s != null && s.EndsWith("/USDT"))
                 .ToList();
             
+            var activeSymbols = await FilterActiveSymbolsAsync(allSymbols);
+            _logger.LogInformation("Found {Total} symbols, {Active} have activity in last 7 days", 
+                allSymbols.Count, activeSymbols.Count);
+            
             // Insert new symbols using a separate context
             await using (var dbContext = await _dbContextFactory.CreateDbContextAsync())
             {
@@ -133,7 +137,7 @@ public class DataFillerService
                     .Select(c => c.Symbol)
                     .ToListAsync();
                     
-                var newSymbols = allSymbols.Except(existingSymbols).ToList();
+                var newSymbols = activeSymbols.Except(existingSymbols).ToList();
 
                 foreach (var symbol in newSymbols)
                 {
@@ -187,6 +191,42 @@ public class DataFillerService
             _logger.LogError(ex, "Fatal error during historical data filling.");
             throw;
         }
+    }
+    private async Task<List<string>> FilterActiveSymbolsAsync(List<string> symbols)
+    {
+        var activeSymbols = new ConcurrentBag<string>();
+        var sevenDaysAgo = DateTime.UtcNow.AddDays(-7);
+        var sevenDaysAgoMs = new DateTimeOffset(sevenDaysAgo).ToUnixTimeMilliseconds();
+        
+        var semaphore = new SemaphoreSlim(10); // Limit concurrent API calls
+        var tasks = symbols.Select(async symbol =>
+        {
+            await semaphore.WaitAsync();
+            try
+            {
+                // Fetch recent OHLCV data (last 7 days)
+                var recentCandles = await _exchangeClient.FetchOHLCV(symbol, "1d", sevenDaysAgoMs, 7);
+                
+                if (recentCandles != null && recentCandles.Any())
+                {
+                    activeSymbols.Add(symbol);
+                }
+                
+                await Task.Delay(50); // Small delay to avoid rate limiting
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning("Could not check activity for {Symbol}: {Message}", symbol, ex.Message);
+            }
+            finally
+            {
+                semaphore.Release();
+            }
+        });
+
+        await Task.WhenAll(tasks);
+        
+        return activeSymbols.ToList();
     }
 
     private async Task<int> FetchAndInsertSymbolData(string symbol, int cryptocurrencyId)
