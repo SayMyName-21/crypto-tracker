@@ -10,5 +10,8 @@
         <ProjectReference Include="..\Domain\Domain.csproj" />
         <ProjectReference Include="..\Repository\Repository.csproj" />
     </ItemGroup>
+    <ItemGroup>
+      <PackageReference Include="ccxt" Version="4.5.24" />
+    </ItemGroup>
 
 </Project>

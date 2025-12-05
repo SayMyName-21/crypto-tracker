@@ -4,6 +4,6 @@ import { CryptoDetailComponent } from '../components/crypto-detail/crypto-detail
 
 export const routes: Routes = [
   { path: '', component: CryptoListComponent },
-  { path: 'detail/:symbol', component: CryptoDetailComponent },
+  { path: 'detail/:id', component: CryptoDetailComponent },
   { path: '**', redirectTo: '' }
 ];

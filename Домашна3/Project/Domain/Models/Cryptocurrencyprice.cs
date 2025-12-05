@@ -6,7 +6,7 @@ namespace Domain.Models;
 public partial class Cryptocurrencyprice
 {
     public int Cryptocurrencyid { get; set; }
-
+    
     public DateTime Timestamp { get; set; }
 
     public decimal? Open { get; set; }

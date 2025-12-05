@@ -2,7 +2,7 @@
 /shelf/
 /workspace.xml
 # Rider ignored files
-/.idea.Домашна3.iml
+.idea/
 /contentModel.xml
 /modules.xml
 /projectSettingsUpdater.xml

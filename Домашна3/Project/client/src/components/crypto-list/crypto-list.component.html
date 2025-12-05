@@ -15,7 +15,7 @@
       <tr
         *ngFor="let crypto of cryptocurrencies$ | async"
         class="hover:bg-gray-700 cursor-pointer transition-colors duration-150"
-        (click)="onCryptoClick(crypto.symbol)">
+        (click)="onCryptoClick(crypto.rank)">
         <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-gray-400">{{ crypto.rank }}</td>
         <td class="px-6 py-4 whitespace-nowrap">
           <div class="text-sm font-semibold text-gray-100">{{ crypto.name }}</div>

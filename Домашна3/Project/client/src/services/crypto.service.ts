@@ -1,6 +1,6 @@
-﻿import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable } from 'rxjs';
+﻿import {Injectable} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {BehaviorSubject, map, Observable} from 'rxjs';
 
 export interface Cryptocurrency {
   rank: number;
@@ -29,50 +29,12 @@ export class CryptoService {
       .subscribe({
         next: (data) => {
           this.cryptocurrenciesSubject.next(data);
-        },
-        error: (error) => {
-          console.error('Error fetching cryptocurrencies:', error);
-          // Fallback to mock data if API fails
-          this.generateMockData(1000);
         }
       });
   }
 
-  private generateMockData(count: number): void {
-    const data: Cryptocurrency[] = [];
-    const baseNames = ["Coin", "Token", "Protocol", "Chain", "Finance", "Labs", "Network"];
-    const prefixes = ["Alpha", "Beta", "Zen", "Neo", "Quantum", "Hyper", "Terra", "Luna", "Sol", "Aero"];
-    const symbols = ["ABC", "XYZ", "QRT", "LMN", "PQR", "STU", "VWX", "YZA", "BCD", "EFG"];
-
-    for (let i = 1; i <= count; i++) {
-      const prefix = prefixes[i % prefixes.length];
-      const baseName = baseNames[Math.floor(Math.random() * baseNames.length)];
-      const name = `${prefix}${baseName}${i > 10 ? ' ' + Math.floor(Math.random() * 99) : ''}`;
-      const symbol = i <= 10
-        ? ["BTC", "ETH", "SOL", "BNB", "XRP", "ADA", "DOGE", "AVAX", "DOT", "MATIC"][i - 1]
-        : `${symbols[Math.floor(Math.random() * symbols.length)]}${i}`;
-
-      const rankFactor = 1 / Math.log(i + 1);
-      const basePrice = 10000 * rankFactor * (0.5 + Math.random());
-      const price = Math.max(0.0001, basePrice);
-      const marketCap = 100000000000 * rankFactor * (0.5 + Math.random());
-      const volume24H = marketCap * (0.01 + Math.random() * 0.05);
-      const change24H = (Math.random() * 6) - 3;
-      const supply = Math.round(marketCap / price * (0.8 + Math.random() * 0.4));
-
-      data.push({
-        rank: i,
-        name,
-        symbol,
-        price,
-        marketCap,
-        volume24H,
-        change24H,
-        supply
-      });
-    }
-
-    this.cryptocurrenciesSubject.next(data);
+  getHistoricalPrices(id: number, days: number): Observable<Cryptocurrency[]> {
+    return this.http.get<Cryptocurrency[]>(`http://localhost:5185/api/cryptocurrency/currency/${id}/last/${days}`);
   }
 
   getCryptocurrencies(): Observable<Cryptocurrency[]> {
@@ -80,7 +42,13 @@ export class CryptoService {
   }
 
   getCryptocurrencyBySymbol(symbol: string): Cryptocurrency | undefined {
-    return this.cryptocurrenciesSubject.value.find(c => c.symbol === symbol);
+    return this.cryptocurrenciesSubject.value.find(c => c.symbol == symbol);
+  }
+
+  getCryptocurrencyById(id: number): Observable<Cryptocurrency | undefined> {
+    return this.cryptocurrencies$.pipe(
+      map(cryptos => cryptos.find(c => c.rank === id))
+    );
   }
 
   formatNumber(num: number): string {

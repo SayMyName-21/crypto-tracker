@@ -24,8 +24,8 @@ export class CryptoListComponent implements OnInit {
   ngOnInit(): void {
   }
 
-  onCryptoClick(symbol: string): void {
-    this.router.navigate(['/detail', symbol]);
+  onCryptoClick(id: number): void {
+    this.router.navigate(['/detail', id]);
   }
 
   formatNumber(num: number): string {

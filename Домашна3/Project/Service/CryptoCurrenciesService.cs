@@ -7,7 +7,7 @@ namespace Service;
 
 public class CryptoCurrenciesService
 {
-    private readonly IRepository<Cryptocurrency>  _cryptocurrenciesRepository;
+    private readonly IRepository<Cryptocurrency> _cryptocurrenciesRepository;
     private readonly CryptoDbContext _context;
 
     public CryptoCurrenciesService(IRepository<Cryptocurrency> cryptocurrenciesRepository, CryptoDbContext context)
@@ -35,7 +35,7 @@ public class CryptoCurrenciesService
 
         return cryptocurrency;
     }
-    
+
     public async Task<Cryptocurrency> GetCryptocurrencyByIdWithAllPricesNotNullAsync(int id)
     {
         var cryptocurrency = await _cryptocurrenciesRepository.GetAsync(
@@ -52,6 +52,34 @@ public class CryptoCurrenciesService
     }
 
     // CryptoCurrencyService.cs
+
+    public async Task<List<CryptocurrencyDto>> GetLastNDaysOfCryptocurrencyInfoByIdWithAllPricesNotNullAsync(int id,
+        int nDays)
+    {
+        var limit = DateTimeOffset.UtcNow.AddDays(-(nDays + 1)).AddHours(-2);
+        var dtos = await _context.Cryptocurrencyprices
+            .Include(price => price.Cryptocurrency)
+            .Where(price => price.Cryptocurrency.Id == id
+                            && price.Timestamp >= limit
+                            && price.Close != null
+                            && price.Volume != null
+                            && price.Change != null)
+            .OrderByDescending(price => price.Timestamp)
+            .Select(price => new CryptocurrencyDto()
+            {
+                Rank = price.Cryptocurrency.Id,
+                Name = price.Cryptocurrency.Symbol,
+                Symbol = price.Cryptocurrency.Symbol,
+                Price = price.Close!.Value,
+                Volume24H = price.Volume!.Value,
+                Change24H = price.Change!.Value,
+                MarketCap = price.Close!.Value * price.Volume!.Value,
+                Supply = price.Volume!.Value * 1000
+            })
+            .ToListAsync();
+
+        return dtos;
+    }
 
     public async Task<IEnumerable<CryptocurrencyDto>> GetAllCurrenciesWithLatestPricesAsync()
     {
@@ -71,19 +99,19 @@ public class CryptoCurrenciesService
             // Project the combined data into the DTO
             .Select(x => new CryptocurrencyDto
             {
-                Rank = x.Currency.Id, 
-                Name = x.Currency.Symbol, 
+                Rank = x.Currency.Id,
+                Name = x.Currency.Symbol,
                 Symbol = x.Currency.Symbol,
 
-                Price = x.LatestPrice!.Close ?? 0, 
+                Price = x.LatestPrice!.Close ?? 0,
                 Volume24H = x.LatestPrice!.Volume ?? 0,
                 Change24H = x.LatestPrice!.Change ?? 0,
-            
+
                 MarketCap = x.LatestPrice!.Close * x.LatestPrice!.Volume ?? 0,
                 Supply = (decimal)(x.LatestPrice!.Volume * 1000)!
             })
-            .OrderBy(dto => dto.Rank)
-            .ToListAsync(); 
+            .OrderByDescending(dto => dto.Price)
+            .ToListAsync();
 
         return dtos;
     }
