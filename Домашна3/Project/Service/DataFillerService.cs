@@ -65,6 +65,7 @@
 //         _logger.LogInformation("Python script completed successfully");
 //     }
 // }
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -89,7 +90,7 @@ public class DataFillerService
     {
         _logger = logger;
         _dbContextFactory = dbContextFactory;
-        
+
         _exchangeId = configuration["Crypto:ExchangeId"] ?? "binance";
 
         try
@@ -125,25 +126,56 @@ public class DataFillerService
                 .Select(s => s.ToString())
                 .Where(s => s != null && s.EndsWith("/USDT"))
                 .ToList();
-            
+
             var activeSymbols = await FilterActiveSymbolsAsync(allSymbols);
-            _logger.LogInformation("Found {Total} symbols, {Active} have activity in last 7 days", 
+            _logger.LogInformation("Found {Total} symbols, {Active} have activity in last 7 days",
                 allSymbols.Count, activeSymbols.Count);
-            
-            // Insert new symbols using a separate context
+
+            var exclusionSymbols = new List<string>
+            {
+                "USDT/USDT", 
+                "USDC/USDT", 
+                "BUSD/USDT", 
+                "DAI/USDT", 
+                "TUSD/USDT", 
+                "USDP/USDT", 
+                "GUSD/USDT", 
+                "BETH/USDT", 
+                "WBTC/USDT", 
+                "WETH/USDT", 
+                "REN/USDT", 
+                "HBTC/USDT", 
+                "HETH/USDT", 
+                "STETH/USDT", 
+                "LIDO/USDT", 
+                "TETH/USDT", 
+                "AETH/USDT", 
+                "SUSD/USDT", 
+                "EURS/USDT", 
+                "CUSDC/USDT", 
+                "CDAI/USDT", 
+                "UST/USDT", 
+                "LUNA/USDT", 
+                "FTT/USDT", 
+                "LEVER/USDT", 
+                "PAX/USDT", 
+                "PAXG/USDT", 
+                "TRX/USDT"
+            };
+
             await using (var dbContext = await _dbContextFactory.CreateDbContextAsync())
             {
                 var existingSymbols = await dbContext.Cryptocurrencies
                     .Select(c => c.Symbol)
                     .ToListAsync();
-                    
-                var newSymbols = activeSymbols.Except(existingSymbols).ToList();
+
+                var newSymbols = activeSymbols.Except(existingSymbols).Except(exclusionSymbols).ToList();
 
                 foreach (var symbol in newSymbols)
                 {
                     if (symbol != null) dbContext.Cryptocurrencies.Add(new Cryptocurrency { Symbol = symbol });
                 }
-                
+
                 if (newSymbols.Any())
                 {
                     await dbContext.SaveChangesAsync();
@@ -151,7 +183,6 @@ public class DataFillerService
                 }
             }
 
-            // Get crypto IDs using a separate context
             Dictionary<string, int> cryptoIds;
             await using (var dbContext = await _dbContextFactory.CreateDbContextAsync())
             {
@@ -160,7 +191,7 @@ public class DataFillerService
                     .Where(c => symbolsToProcess.Contains(c.Symbol))
                     .ToDictionaryAsync(c => c.Symbol, c => c.Id);
             }
-            
+
             _logger.LogInformation("Processing {Count} symbols", cryptoIds.Count);
 
             // Process symbols with controlled concurrency
@@ -182,8 +213,8 @@ public class DataFillerService
             totalPricesInserted = results.Sum();
 
             _logger.LogInformation(
-                "Historical data fill completed in {Time:N2} seconds. Total prices inserted: {Count}", 
-                (DateTime.UtcNow - startTime).TotalSeconds, 
+                "Historical data fill completed in {Time:N2} seconds. Total prices inserted: {Count}",
+                (DateTime.UtcNow - startTime).TotalSeconds,
                 totalPricesInserted);
         }
         catch (Exception ex)
@@ -192,12 +223,13 @@ public class DataFillerService
             throw;
         }
     }
+
     private async Task<List<string>> FilterActiveSymbolsAsync(List<string> symbols)
     {
         var activeSymbols = new ConcurrentBag<string>();
         var sevenDaysAgo = DateTime.UtcNow.AddDays(-7);
         var sevenDaysAgoMs = new DateTimeOffset(sevenDaysAgo).ToUnixTimeMilliseconds();
-        
+
         var semaphore = new SemaphoreSlim(10); // Limit concurrent API calls
         var tasks = symbols.Select(async symbol =>
         {
@@ -206,12 +238,12 @@ public class DataFillerService
             {
                 // Fetch recent OHLCV data (last 7 days)
                 var recentCandles = await _exchangeClient.FetchOHLCV(symbol, "1d", sevenDaysAgoMs, 7);
-                
+
                 if (recentCandles != null && recentCandles.Any())
                 {
                     activeSymbols.Add(symbol);
                 }
-                
+
                 await Task.Delay(50); // Small delay to avoid rate limiting
             }
             catch (Exception ex)
@@ -225,7 +257,7 @@ public class DataFillerService
         });
 
         await Task.WhenAll(tasks);
-        
+
         return activeSymbols.ToList();
     }
 
@@ -233,7 +265,7 @@ public class DataFillerService
     {
         // Create a NEW DbContext for this operation
         await using var dbContext = await _dbContextFactory.CreateDbContextAsync();
-        
+
         try
         {
             // Check for existing data
@@ -243,10 +275,10 @@ public class DataFillerService
                 .Select(p => p.Timestamp)
                 .FirstOrDefaultAsync();
 
-            var sinceDate = lastPriceTimestamp != default 
+            var sinceDate = lastPriceTimestamp != default
                 ? lastPriceTimestamp.AddDays(1) // Start from next day to avoid duplicates
                 : new DateTime(2014, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            
+
             long sinceMs = new DateTimeOffset(sinceDate).ToUnixTimeMilliseconds();
 
             if (sinceDate >= DateTime.UtcNow.AddDays(-1).Date)
@@ -258,22 +290,22 @@ public class DataFillerService
             _logger.LogInformation("Fetching data for {Symbol} since {Date:yyyy-MM-dd}", symbol, sinceDate);
 
             var allCandles = new List<OHLCV>();
-            
+
             // Fetch OHLCV data
             while (true)
             {
                 var ohlcvList = await _exchangeClient.FetchOHLCV(symbol, "1d", sinceMs, 1000);
 
-                if (ohlcvList == null || !ohlcvList.Any()) 
+                if (ohlcvList == null || !ohlcvList.Any())
                     break;
-                
+
                 allCandles.AddRange(ohlcvList);
-                
+
                 sinceMs = (long)ohlcvList.Last().timestamp! + 24 * 60 * 60 * 1000;
-                
+
                 if (sinceMs > new DateTimeOffset(DateTime.UtcNow).ToUnixTimeMilliseconds())
                     break;
-                
+
                 await Task.Delay(100);
             }
 
@@ -303,7 +335,7 @@ public class DataFillerService
             // Insert in batches to avoid huge transactions
             const int batchSize = 1000;
             int inserted = 0;
-            
+
             for (int i = 0; i < newPrices.Count; i += batchSize)
             {
                 var batch = newPrices.Skip(i).Take(batchSize).ToList();
