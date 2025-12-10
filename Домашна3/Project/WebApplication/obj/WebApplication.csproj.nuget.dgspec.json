@@ -753,6 +753,10 @@
         "net10.0": {
           "targetAlias": "net10.0",
           "dependencies": {
+            "Skender.Stock.Indicators": {
+              "target": "Package",
+              "version": "[2.7.0, )"
+            },
             "ccxt": {
               "target": "Package",
               "version": "[4.5.24, )"
@@ -1101,6 +1105,12 @@
       "frameworks": {
         "net10.0": {
           "targetAlias": "net10.0",
+          "dependencies": {
+            "Skender.Stock.Indicators": {
+              "target": "Package",
+              "version": "[2.7.0, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",

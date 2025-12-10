@@ -12,5 +12,9 @@
         <ProjectReference Include="..\Repository\Repository.csproj" />
         <ProjectReference Include="..\Service\Service.csproj" />
     </ItemGroup>
+    
+    <ItemGroup>
+      <PackageReference Include="Skender.Stock.Indicators" Version="2.7.0" />
+    </ItemGroup>
 
 </Project>

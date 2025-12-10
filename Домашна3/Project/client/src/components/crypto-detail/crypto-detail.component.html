@@ -35,7 +35,7 @@
     <h3 class="text-xl font-semibold text-gray-100 mb-4">Price History ({{ selectedDays }} Days)</h3>
 
     <div *ngIf="chartData" class="h-[30rem]">
-      <p-chart type="line" [data]="chartData" [options]="chartOptions" class="h-full"></p-chart>
+      <p-chart #chart type="line" [data]="chartData" [options]="chartOptions" class="h-full"></p-chart>
     </div>
 
     <div class="flex justify-center mt-4 space-x-2">
@@ -44,31 +44,146 @@
         (click)="onTimeframeChange(timeframe)"
         [ngClass]="selectedDays === timeframe ? 'bg-green-600 text-white' : 'bg-gray-700 hover:bg-gray-600 text-gray-300'"
         class="px-3 py-1 text-xs rounded-full transition-colors duration-200">
-        {{ timeframe }}D
+        {{ timeframe }}
       </button>
     </div>
   </div>
 
   <!-- Additional Details Table -->
-  <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+  <div class="bg-gray-800 p-6 rounded-xl shadow-lg mb-8">
     <h3 class="text-xl font-semibold text-gray-100 mb-4">Tokenomics & Supply</h3>
     <div class="divide-y divide-gray-700">
       <div class="flex justify-between py-3">
         <span class="text-gray-400">Circulating Supply</span>
         <span class="font-medium text-gray-100">{{ formatNumber(currency!.supply) }} {{ currency!.symbol }}</span>
       </div>
-<!--      <div class="flex justify-between py-3">-->
-<!--        <span class="text-gray-400">Max Supply</span>-->
-<!--        <span class="font-medium text-gray-100">{{ formatNumber(getMaxSupply()) }} {{ currency!.symbol }}</span>-->
-<!--      </div>-->
-<!--      <div class="flex justify-between py-3">-->
-<!--        <span class="text-gray-400">All-Time High</span>-->
-<!--        <span class="font-medium text-gray-100">{{ formatCurrency(getAllTimeHigh(), getPriceDecimals()) }}</span>-->
-<!--      </div>-->
       <div class="flex justify-between py-3">
         <span class="text-gray-400">Blockchain</span>
         <span class="font-medium text-gray-100">Simulated Layer 1 Protocol</span>
       </div>
+    </div>
+  </div>
+
+  <!-- Technical Analysis Section -->
+  <div *ngIf="technicalAnalysis" class="bg-gray-800 p-6 rounded-xl shadow-lg">
+    <h3 class="text-xl font-semibold text-gray-100 mb-6">Technical Analysis</h3>
+
+    <!-- Overall Decision -->
+    <div class="bg-gray-900/50 p-4 rounded-lg mb-6 border border-gray-700">
+      <div class="flex items-center justify-between">
+        <span class="text-gray-400 text-sm font-medium">Overall Signal</span>
+        <span class="text-2xl font-bold" [ngClass]="getDecisionColor(technicalAnalysis.overallDecision)">
+          {{ technicalAnalysis.overallDecision }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Timeframe Analysis -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <!-- Daily Analysis -->
+      <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-gray-400 text-sm">Daily (1D)</span>
+          <span class="text-xs px-2 py-1 rounded-full border"
+                [ngClass]="getSignalBadgeColor(technicalAnalysis.dailyAnalysis.timeframeDecision)">
+            {{ technicalAnalysis.dailyAnalysis.timeframeDecision }}
+          </span>
+        </div>
+        <p class="text-gray-100 font-semibold">
+          {{ formatCurrency(technicalAnalysis.dailyAnalysis.latestPrice, getPriceDecimals()) }}
+        </p>
+      </div>
+
+      <!-- Weekly Analysis -->
+      <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-gray-400 text-sm">Weekly (1W)</span>
+          <span class="text-xs px-2 py-1 rounded-full border"
+                [ngClass]="getSignalBadgeColor(technicalAnalysis.weeklyAnalysis.timeframeDecision)">
+            {{ technicalAnalysis.weeklyAnalysis.timeframeDecision }}
+          </span>
+        </div>
+        <p class="text-gray-100 font-semibold">
+          {{ formatCurrency(technicalAnalysis.weeklyAnalysis.latestPrice, getPriceDecimals()) }}
+        </p>
+      </div>
+
+      <!-- Monthly Analysis -->
+      <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-gray-400 text-sm">Monthly (1M)</span>
+          <span class="text-xs px-2 py-1 rounded-full border"
+                [ngClass]="getSignalBadgeColor(technicalAnalysis.monthlyAnalysis.timeframeDecision)">
+            {{ technicalAnalysis.monthlyAnalysis.timeframeDecision }}
+          </span>
+        </div>
+        <p class="text-gray-100 font-semibold">
+          {{ formatCurrency(technicalAnalysis.monthlyAnalysis.latestPrice, getPriceDecimals()) }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Daily Indicators -->
+    <div *ngIf="technicalAnalysis.dailyAnalysis.indicatorSignals.length > 0">
+      <h4 class="text-lg font-semibold text-gray-100 mb-4">Daily Indicators</h4>
+
+      <!-- Oscillators -->
+      <div class="mb-6">
+        <p class="text-sm text-gray-400 mb-3 font-medium">Oscillators</p>
+        <div class="space-y-2">
+          <div *ngFor="let indicator of oscillators"
+               class="flex items-center justify-between p-3 bg-gray-900/50 rounded-lg border border-gray-700">
+            <div *ngIf="indicator.type === 'Oscillator'" class="flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-gray-300 text-sm">{{ indicator.name }}</span>
+                <div class="flex items-center gap-3">
+                  <span class="text-gray-400 text-xs">{{ indicator.latestValue | number:'1.2-2' }}</span>
+                  <span class="text-xs px-2 py-1 rounded-full border font-medium"
+                        [ngClass]="getSignalBadgeColor(indicator.signal)">
+                    {{ indicator.signal }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Moving Averages -->
+      <div>
+        <p class="text-sm text-gray-400 mb-3 font-medium">Moving Averages</p>
+        <div class="space-y-2">
+          <div *ngFor="let indicator of movingAverages"
+               class="flex items-center justify-between p-3 bg-gray-900/50 rounded-lg border border-gray-700">
+            <div *ngIf="indicator.type === 'Moving Average'" class="flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-gray-300 text-sm">{{ indicator.name }}</span>
+                <div class="flex items-center gap-3">
+                  <span class="text-gray-400 text-xs">{{ indicator.latestValue | number:'1.2-2' }}</span>
+                  <span class="text-xs px-2 py-1 rounded-full border font-medium"
+                        [ngClass]="getSignalBadgeColor(indicator.signal)">
+                    {{ indicator.signal }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Data Message -->
+    <div *ngIf="technicalAnalysis.dailyAnalysis.indicatorSignals.length === 0"
+         class="text-center py-8 text-gray-500">
+      Insufficient data for technical analysis
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="!technicalAnalysis" class="bg-gray-800 p-6 rounded-xl shadow-lg">
+    <h3 class="text-xl font-semibold text-gray-100 mb-4">Technical Analysis</h3>
+    <div class="text-center py-8 text-gray-500">
+      Loading technical analysis...
     </div>
   </div>
 </div>

@@ -1,25 +1,29 @@
-﻿import {Component, OnInit} from '@angular/core';
+﻿import {Component, OnInit, ViewChild} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
-import {CryptoService, Cryptocurrency} from '../../services/crypto.service';
+import {Cryptocurrency, CryptoService, TechnicalAnalysis} from '../../services/crypto.service';
 import {CommonModule} from '@angular/common';
-import {ChartModule, UIChart} from 'primeng/chart';
+import {ChartModule} from 'primeng/chart';
 import {Observable} from 'rxjs';
-
+import {UIChart} from 'primeng/chart';
 
 @Component({
   selector: 'app-crypto-detail',
   standalone: true,
-  imports: [CommonModule, ChartModule],
+  imports: [CommonModule, ChartModule, UIChart],
   templateUrl: './crypto-detail.component.html',
   styleUrls: ['./crypto-detail.component.css']
 })
 export class CryptoDetailComponent implements OnInit {
   currency!: Cryptocurrency;
-  timeframes = [7, 30, 90, 365];
+  technicalAnalysis?: TechnicalAnalysis;
+  oscillators: any[] = [];
+  movingAverages: any[] = [];
+  timeframes = [7, 30, 90, 365, 3650];
   selectedDays: number = 7;
-  priceData!: Observable<Cryptocurrency[]>;
+  prices!: Observable<Cryptocurrency[]>;
   chartData: any;
   chartOptions: any;
+  @ViewChild('chart') chart!: UIChart;
 
   constructor(
     private route: ActivatedRoute,
@@ -35,8 +39,9 @@ export class CryptoDetailComponent implements OnInit {
       this.cryptoService.getCryptocurrencyById(id).subscribe(found => {
         if (found) {
           this.currency = found;
-          this.loadHistoricalData(id, this.selectedDays);
           this.initChartOptions();
+          this.loadHistoricalData(id, this.selectedDays);
+          this.loadTechnicalAnalysis(id);
         } else {
           this.router.navigate(['/']);
         }
@@ -44,14 +49,45 @@ export class CryptoDetailComponent implements OnInit {
     });
   }
 
-  loadHistoricalData(id: number, days: number): void {
-    this.selectedDays = days;
-    this.cryptoService.getHistoricalPrices(id, days).subscribe(data => {
-      this.prepareChartData(data);
+  loadTechnicalAnalysis(id: number): void {
+    this.cryptoService.getTechnicalAnalysis(id).subscribe({
+      next: (data) => {
+        this.technicalAnalysis = data;
+        this.oscillators = data.dailyAnalysis.indicatorSignals.filter(
+          indicator => indicator.type === 'Oscillator'
+        );
+        this.movingAverages = data.dailyAnalysis.indicatorSignals.filter(
+          indicator => indicator.type === 'Moving Average'
+        );
+        console.log('Technical Analysis:', data);
+        console.log('Oscillators:', this.oscillators);
+        console.log('Moving Averages:', this.movingAverages);
+      },
+      error: (error) => {
+        console.error('Error loading technical analysis:', error);
+      }
     });
   }
 
-  prepareChartData(historicalData: Cryptocurrency[]): void {
+  loadHistoricalData(id: number, days: number): void {
+    this.selectedDays = days;
+
+    console.log(this.selectedDays);
+
+    this.cryptoService.getHistoricalPrices(id, days)
+      .pipe().subscribe({
+        next: (data) => {
+          const newData = this.prepareChartData(data);
+
+          this.chartData = { ...newData, datasets: [...newData.datasets] };
+          this.chartOptions = { ...this.chartOptions };
+          this.chart?.chart.update();
+        }
+      }
+    );
+  }
+
+  prepareChartData(historicalData: Cryptocurrency[]): any {
     console.log('Preparing chart data with:', historicalData);
     const labels = historicalData.map((item, index) => {
       const date = new Date();
@@ -65,7 +101,7 @@ export class CryptoDetailComponent implements OnInit {
     console.log('Chart labels:', labels);
     console.log('Chart prices:', prices);
 
-    this.chartData = {
+    return {
       labels: labels,
       datasets: [
         {
@@ -165,11 +201,26 @@ export class CryptoDetailComponent implements OnInit {
     return this.currency && this.currency.price >= 1 ? 2 : 4;
   }
 
-  // getMaxSupply(): number {
-  //   return this.currency ? Math.round(this.currency.supply * (1 + Math.random() * 0.5)) : 0;
-  // }
-  //
-  // getAllTimeHigh(): number {
-  //   return this.currency ? this.currency.price * (1.1 + Math.random() * 0.2) : 0;
-  // }
+  getDecisionColor(decision: string): string {
+    if (decision.includes('STRONG BUY')) return 'text-green-500';
+    if (decision.includes('BUY')) return 'text-green-400';
+    if (decision.includes('STRONG SELL')) return 'text-red-500';
+    if (decision.includes('SELL')) return 'text-red-400';
+    if (decision.includes('HOLD') || decision.includes('NEUTRAL')) return 'text-yellow-400';
+    return 'text-gray-400';
+  }
+
+  getSignalColor(signal: string): string {
+    if (signal === 'BUY') return 'text-green-400';
+    if (signal === 'SELL') return 'text-red-400';
+    if (signal === 'HOLD') return 'text-yellow-400';
+    return 'text-gray-400';
+  }
+
+  getSignalBadgeColor(signal: string): string {
+    if (signal === 'BUY') return 'bg-green-900/30 text-green-400 border-green-500/30';
+    if (signal === 'SELL') return 'bg-red-900/30 text-red-400 border-red-500/30';
+    if (signal === 'HOLD') return 'bg-yellow-900/30 text-yellow-400 border-yellow-500/30';
+    return 'bg-gray-900/30 text-gray-400 border-gray-500/30';
+  }
 }

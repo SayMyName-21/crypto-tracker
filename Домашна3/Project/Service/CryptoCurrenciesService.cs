@@ -50,9 +50,7 @@ public class CryptoCurrenciesService
 
         return cryptocurrency;
     }
-
-    // CryptoCurrencyService.cs
-
+    
     public async Task<List<CryptocurrencyDto>> GetLastNDaysOfCryptocurrencyInfoByIdWithAllPricesNotNullAsync(int id,
         int nDays)
     {
@@ -84,19 +82,15 @@ public class CryptoCurrenciesService
     public async Task<IEnumerable<CryptocurrencyDto>> GetAllCurrenciesWithLatestPricesAsync()
     {
         var dtos = await _context.Cryptocurrencies
-            // LEFT JOIN the Cryptocurrencies table with the CryptocurrencyPrices table
             .Select(currency => new
             {
                 Currency = currency,
-                // Subquery: Find the single latest price record for the current currency
                 LatestPrice = _context.Cryptocurrencyprices
                     .Where(price => price.Cryptocurrencyid == currency.Id)
                     .OrderByDescending(price => price.Timestamp)
-                    .FirstOrDefault() // Takes only the very latest price
+                    .FirstOrDefault()
             })
-            // Filter out currencies that have no price data
             .Where(x => x.LatestPrice != null)
-            // Project the combined data into the DTO
             .Select(x => new CryptocurrencyDto
             {
                 Rank = x.Currency.Id,
@@ -114,5 +108,17 @@ public class CryptoCurrenciesService
             .ToListAsync();
 
         return dtos;
+    }
+
+    public async Task<List<Cryptocurrencyprice>> GetHistoricalPricesAsync(int cryptoId, int days)
+    {
+        var limit = DateTimeOffset.UtcNow.AddDays(-(days + 1)).AddHours(-2);
+        return await _context.Cryptocurrencyprices
+            .Include(price => price.Cryptocurrency)
+            .Where(price => price.Cryptocurrencyid == cryptoId
+                            && price.Timestamp >= limit
+                            && price.Close != null)
+            .OrderBy(price => price.Timestamp)
+            .ToListAsync();
     }
 }

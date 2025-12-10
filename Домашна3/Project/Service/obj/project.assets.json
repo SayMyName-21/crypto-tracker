@@ -304,6 +304,19 @@
           }
         }
       },
+      "Skender.Stock.Indicators/2.7.0": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/Skender.Stock.Indicators.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Skender.Stock.Indicators.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "Domain/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
@@ -825,6 +838,33 @@
         "postgresql.png"
       ]
     },
+    "Skender.Stock.Indicators/2.7.0": {
+      "sha512": "pWTlrvoWgDa8OW0tfjrM5Ffw4IRzl8dVWGFcFDlAbcpX7qklbJzSJR8hv8Dt9c9tMeEn+DjrOqs8wNqbxz8XWg==",
+      "type": "package",
+      "path": "skender.stock.indicators/2.7.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "icon.png",
+        "lib/net10.0/Skender.Stock.Indicators.dll",
+        "lib/net10.0/Skender.Stock.Indicators.xml",
+        "lib/net6.0/Skender.Stock.Indicators.dll",
+        "lib/net6.0/Skender.Stock.Indicators.xml",
+        "lib/net8.0/Skender.Stock.Indicators.dll",
+        "lib/net8.0/Skender.Stock.Indicators.xml",
+        "lib/net9.0/Skender.Stock.Indicators.dll",
+        "lib/net9.0/Skender.Stock.Indicators.xml",
+        "lib/netstandard2.0/Skender.Stock.Indicators.dll",
+        "lib/netstandard2.0/Skender.Stock.Indicators.xml",
+        "lib/netstandard2.1/Skender.Stock.Indicators.dll",
+        "lib/netstandard2.1/Skender.Stock.Indicators.xml",
+        "skender.stock.indicators.2.7.0.nupkg.sha512",
+        "skender.stock.indicators.nuspec"
+      ]
+    },
     "Domain/1.0.0": {
       "type": "project",
       "path": "../Domain/Domain.csproj",
@@ -840,6 +880,7 @@
     "net10.0": [
       "Domain >= 1.0.0",
       "Repository >= 1.0.0",
+      "Skender.Stock.Indicators >= 2.7.0",
       "ccxt >= 4.5.24"
     ]
   },
@@ -893,6 +934,10 @@
       "net10.0": {
         "targetAlias": "net10.0",
         "dependencies": {
+          "Skender.Stock.Indicators": {
+            "target": "Package",
+            "version": "[2.7.0, )"
+          },
           "ccxt": {
             "target": "Package",
             "version": "[4.5.24, )"

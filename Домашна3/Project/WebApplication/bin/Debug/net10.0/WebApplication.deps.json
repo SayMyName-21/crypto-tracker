@@ -10,7 +10,8 @@
         "dependencies": {
           "Domain": "1.0.0",
           "Repository": "1.0.0",
-          "Service": "1.0.0"
+          "Service": "1.0.0",
+          "Skender.Stock.Indicators": "2.7.0"
         },
         "runtime": {
           "WebApplication.dll": {}
@@ -95,6 +96,14 @@
           }
         }
       },
+      "Skender.Stock.Indicators/2.7.0": {
+        "runtime": {
+          "lib/net10.0/Skender.Stock.Indicators.dll": {
+            "assemblyVersion": "2.7.0.0",
+            "fileVersion": "2.7.0.0"
+          }
+        }
+      },
       "Domain/1.0.0": {
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "10.0.0",
@@ -124,6 +133,7 @@
         "dependencies": {
           "Domain": "1.0.0",
           "Repository": "1.0.0",
+          "Skender.Stock.Indicators": "2.7.0",
           "ccxt": "4.5.24"
         },
         "runtime": {
@@ -196,6 +206,13 @@
       "sha512": "sha512-E2+uSWxSB8LdsUVwPaqRWOcGOP92biry2JEwc0KJMdLJF+aZdczeIdEXVwEyv4nSVMQJH0o8tLhyAMiR6VF0lw==",
       "path": "npgsql.entityframeworkcore.postgresql/10.0.0",
       "hashPath": "npgsql.entityframeworkcore.postgresql.10.0.0.nupkg.sha512"
+    },
+    "Skender.Stock.Indicators/2.7.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-pWTlrvoWgDa8OW0tfjrM5Ffw4IRzl8dVWGFcFDlAbcpX7qklbJzSJR8hv8Dt9c9tMeEn+DjrOqs8wNqbxz8XWg==",
+      "path": "skender.stock.indicators/2.7.0",
+      "hashPath": "skender.stock.indicators.2.7.0.nupkg.sha512"
     },
     "Domain/1.0.0": {
       "type": "project",

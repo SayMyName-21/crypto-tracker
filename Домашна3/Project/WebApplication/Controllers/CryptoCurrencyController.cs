@@ -8,27 +8,22 @@ namespace WebApplication.Controllers;
 public class CryptoCurrencyController : ControllerBase
 {
     private readonly CryptoCurrenciesService _cryptoService;
-    private DataFillerService _dataFillerService;
+    private readonly DataFillerService _dataFillerService;
+    private readonly TaService _taService;
 
-    public CryptoCurrencyController(CryptoCurrenciesService cryptoService, DataFillerService dataFillerService)
+
+    public CryptoCurrencyController(CryptoCurrenciesService cryptoService, DataFillerService dataFillerService,
+        TaService taService)
     {
         _dataFillerService = dataFillerService;
+        _taService = taService;
         _cryptoService = cryptoService;
     }
 
     [HttpGet]
     public ActionResult<IEnumerable<string>> GetCurrencies()
     {
-        // For now, let's just return some dummy data to confirm it works
-        var data = new List<string>
-        {
-            "Bitcoin (BTC)",
-            "Ethereum (ETH)",
-            "Cardano (ADA)"
-        };
-
-        // Ok() returns an HTTP 200 status code with the JSON data
-        return Ok(data);
+        return Ok();
     }
 
     [HttpGet("currencies")]
@@ -46,6 +41,14 @@ public class CryptoCurrencyController : ControllerBase
         var prices =
             await _cryptoService.GetLastNDaysOfCryptocurrencyInfoByIdWithAllPricesNotNullAsync(id, days);
         return Ok(prices);
+    }
+
+    [HttpGet("analysis/{id}")]
+    public async Task<IActionResult> GetLastNDaysOfCurrencyAnalysis([FromRoute] int id)
+    {
+        var data =
+            await _taService.PerformTechnicalAnalysis(id);
+        return Ok(data);
     }
 
     [HttpGet("fill")]

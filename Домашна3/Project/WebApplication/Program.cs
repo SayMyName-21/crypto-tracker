@@ -23,6 +23,7 @@ builder.Services.AddScoped<CryptoDbContext>(provider =>
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<DataFillerService>();
+builder.Services.AddScoped<Service.TaService>();
 builder.Services.AddTransient<CryptoCurrenciesService>();
 builder.Services.AddTransient<CryptoCurrenciesPricesService>();
 

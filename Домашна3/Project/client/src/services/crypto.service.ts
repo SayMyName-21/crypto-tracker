@@ -7,10 +7,34 @@ export interface Cryptocurrency {
   name: string;
   symbol: string;
   price: number;
-  marketCap: number;
   volume24H: number;
   change24H: number;
+  marketCap: number;
   supply: number;
+}
+
+export interface IndicatorSignal {
+  name: string;
+  type: string;
+  latestValue: number;
+  signal: string;
+  high: number;
+  low: number;
+}
+
+export interface TimeframeAnalysis {
+  timeframe: string;
+  timeframeDecision: string;
+  latestPrice: number;
+  indicatorSignals: IndicatorSignal[];
+}
+
+export interface TechnicalAnalysis {
+  symbol: string;
+  overallDecision: string;
+  dailyAnalysis: TimeframeAnalysis;
+  weeklyAnalysis: TimeframeAnalysis;
+  monthlyAnalysis: TimeframeAnalysis;
 }
 
 @Injectable({
@@ -49,6 +73,10 @@ export class CryptoService {
     return this.cryptocurrencies$.pipe(
       map(cryptos => cryptos.find(c => c.rank === id))
     );
+  }
+
+  getTechnicalAnalysis(id: number): Observable<TechnicalAnalysis> {
+    return this.http.get<TechnicalAnalysis>(`http://localhost:5185/api/cryptocurrency/analysis/${id}`);
   }
 
   formatNumber(num: number): string {
