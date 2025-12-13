@@ -6,4 +6,7 @@ CREATE TABLE IF NOT EXISTS analysis_results (
   result JSONB NOT NULL,
   created_at TIMESTAMPTZ DEFAULT now()
 );
-CREATE INDEX idx_analysis_symbol ON analysis_results(symbol);
+
+CREATE INDEX IF NOT EXISTS idx_analysis_symbol ON analysis_results(symbol);
+CREATE INDEX IF NOT EXISTS idx_analysis_result_gin ON analysis_results USING gin (result);
+CREATE INDEX IF NOT EXISTS idx_analysis_symbol_type_time ON analysis_results(symbol, analysis_type, timeframe, created_at DESC);
