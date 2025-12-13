@@ -74,18 +74,36 @@ public class Repository<T> : IRepository<T> where T : class
         IQueryable<T> query = entities;
         if (predicate != null)
             query = query.Where(predicate);
-        
+
         if (include != null)
             query = include(query);
-        
+
         if (orderBy != null)
             query = orderBy(query);
-        
+
         if (asNoTracking)
             query = query.AsNoTracking();
-        
+
         return query.Select(selector).ToListAsync();
     }
+
+    public async Task<List<Cryptocurrencyprice>> GetHistoricalPricesAsync(int cryptocurrencyId, int days)
+    {
+        var startDate = DateTime.UtcNow.AddDays(-days);
+
+        return await _context.Cryptocurrencyprices
+            .Where(p => p.Cryptocurrencyid == cryptocurrencyId
+                        && p.Timestamp >= startDate)
+            .OrderBy(p => p.Timestamp)
+            .ToListAsync();
+    }
+    
+    public async Task<Cryptocurrency?> GetByIdAsync(int id)
+    {
+        return await _context.Cryptocurrencies
+            .FirstOrDefaultAsync(c => c.Id == id);
+    }
+    
     //
     // public async Task<PaginatedResult<E>> GetAllPagedAsync<E>(
     //     Expression<Func<T, E>> selector,
@@ -153,7 +171,7 @@ public class Repository<T> : IRepository<T> where T : class
             ? _context.Database.SqlQueryRaw<E>(query, parameters: sqlParams).AsEnumerable()
             : _context.Database.SqlQueryRaw<E>(query).AsEnumerable();
     }
-
+    
     public IEnumerable<E> RunQueryAsync<E>(string query, Dictionary<string, string>? parameters) where E : class
     {
         throw new NotImplementedException();
@@ -186,7 +204,7 @@ public class Repository<T> : IRepository<T> where T : class
         _context.SaveChanges();
         return entity;
     }
-    
+
     public Task<bool> ExistsAsync(Expression<Func<T, bool>> predicate)
     {
         return entities.AnyAsync(predicate);

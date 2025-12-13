@@ -753,9 +753,29 @@
         "net10.0": {
           "targetAlias": "net10.0",
           "dependencies": {
+            "Accord.Math": {
+              "target": "Package",
+              "version": "[3.8.0, )"
+            },
+            "Numpy": {
+              "target": "Package",
+              "version": "[3.11.1.35, )"
+            },
+            "SciSharp.TensorFlow.Redist": {
+              "target": "Package",
+              "version": "[2.16.0, )"
+            },
             "Skender.Stock.Indicators": {
               "target": "Package",
               "version": "[2.7.0, )"
+            },
+            "TensorFlow.Keras": {
+              "target": "Package",
+              "version": "[0.15.0, )"
+            },
+            "TensorFlow.NET": {
+              "target": "Package",
+              "version": "[0.150.0, )"
             },
             "ccxt": {
               "target": "Package",

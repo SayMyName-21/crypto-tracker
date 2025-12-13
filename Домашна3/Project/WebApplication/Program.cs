@@ -3,25 +3,27 @@ using Microsoft.EntityFrameworkCore;
 using Repository.Implementations;
 using Repository.Interfaces;
 using Service;
+using Service.Interfaces;
+using Service.ML;
+
 
 var builder = Microsoft.AspNetCore.Builder.WebApplication.CreateBuilder(args);
 const string myCorsPolicy = "AngularCorsPolicy";
 
 builder.Services.AddControllers();
 
-// Get connection string (use the hardcoded one if no config)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
                        ?? "Host=localhost;Port=5432;Database=crypto_data;Username=user64;Password=crypto_pass";
 
-// Register ONLY the pooled factory
 builder.Services.AddPooledDbContextFactory<CryptoDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// For services that still need regular DbContext (like your repositories), add this:
 builder.Services.AddScoped<CryptoDbContext>(provider => 
     provider.GetRequiredService<IDbContextFactory<CryptoDbContext>>().CreateDbContext());
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+builder.Services.AddSingleton<ModelPathProvider>();
+builder.Services.AddScoped<ILSTMPredictionService, LstmPredictionService>();
 builder.Services.AddScoped<DataFillerService>();
 builder.Services.AddScoped<Service.TaService>();
 builder.Services.AddTransient<CryptoCurrenciesService>();
@@ -46,7 +48,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(myCorsPolicy);
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 app.UseAuthorization();
 app.UseDefaultFiles();
 app.UseStaticFiles();

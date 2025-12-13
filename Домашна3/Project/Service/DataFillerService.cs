@@ -1,72 +1,4 @@
-﻿// using System.Diagnostics;
-// using Microsoft.Extensions.Configuration;
-// using Microsoft.Extensions.Logging;
-//
-// namespace Service;
-//
-// public class DataFillerService{
-//     private readonly ILogger<DataFillerService> _logger;
-//     private readonly IConfiguration _configuration;
-//
-//     public DataFillerService(
-//         ILogger<DataFillerService> logger,
-//         IConfiguration configuration)
-//     {
-//         _logger = logger;
-//         _configuration = configuration;
-//     }
-//
-//     public async Task RunDatabaseFillerAsync()
-//     {
-//         _logger.LogInformation("Starting Python script execution");
-//
-//         var pythonPath = _configuration["PythonScript:PythonPath"] ?? "python";
-//         var scriptPath = _configuration["PythonScript:ScriptPath"] ?? "orchestrator.py";
-//         var workingDirectory = _configuration["PythonScript:WorkingDirectory"] 
-//             ?? @"C:\Users\Martin\RiderProjects\dasproektdomasno3\Домашна1\";
-//
-//         var psi = new ProcessStartInfo
-//         {
-//             FileName = pythonPath,
-//             Arguments = scriptPath,
-//             WorkingDirectory = workingDirectory,
-//             RedirectStandardOutput = true,
-//             RedirectStandardError = true,
-//             CreateNoWindow = true,
-//             UseShellExecute = false
-//         };
-//
-//         var process = new Process { StartInfo = psi };
-//
-//         process.OutputDataReceived += (sender, e) => 
-//         {
-//             if (e.Data != null)
-//                 _logger.LogInformation("[PYTHON] {Output}", e.Data);
-//         };
-//
-//         process.ErrorDataReceived += (sender, e) => 
-//         {
-//             if (e.Data != null)
-//                 _logger.LogError("[PYTHON-ERR] {Error}", e.Data);
-//         };
-//
-//         process.Start();
-//         process.BeginOutputReadLine();
-//         process.BeginErrorReadLine();
-//
-//         await process.WaitForExitAsync();
-//
-//         if (process.ExitCode != 0)
-//         {
-//             _logger.LogError("Python script exited with code {ExitCode}", process.ExitCode);
-//             throw new Exception($"Python script failed with exit code {process.ExitCode}");
-//         }
-//
-//         _logger.LogInformation("Python script completed successfully");
-//     }
-// }
-
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using ccxt.pro;
@@ -194,8 +126,7 @@ public class DataFillerService
 
             _logger.LogInformation("Processing {Count} symbols", cryptoIds.Count);
 
-            // Process symbols with controlled concurrency
-            var semaphore = new SemaphoreSlim(10); // Limit to 10 concurrent operations
+            var semaphore = new SemaphoreSlim(10);
             var tasks = cryptoIds.Select(async kvp =>
             {
                 await semaphore.WaitAsync();
@@ -230,13 +161,12 @@ public class DataFillerService
         var sevenDaysAgo = DateTime.UtcNow.AddDays(-7);
         var sevenDaysAgoMs = new DateTimeOffset(sevenDaysAgo).ToUnixTimeMilliseconds();
 
-        var semaphore = new SemaphoreSlim(10); // Limit concurrent API calls
+        var semaphore = new SemaphoreSlim(10); 
         var tasks = symbols.Select(async symbol =>
         {
             await semaphore.WaitAsync();
             try
             {
-                // Fetch recent OHLCV data (last 7 days)
                 var recentCandles = await _exchangeClient.FetchOHLCV(symbol, "1d", sevenDaysAgoMs, 7);
 
                 if (recentCandles != null && recentCandles.Any())
@@ -244,7 +174,7 @@ public class DataFillerService
                     activeSymbols.Add(symbol);
                 }
 
-                await Task.Delay(50); // Small delay to avoid rate limiting
+                await Task.Delay(50);
             }
             catch (Exception ex)
             {
@@ -263,12 +193,10 @@ public class DataFillerService
 
     private async Task<int> FetchAndInsertSymbolData(string symbol, int cryptocurrencyId)
     {
-        // Create a NEW DbContext for this operation
         await using var dbContext = await _dbContextFactory.CreateDbContextAsync();
 
         try
         {
-            // Check for existing data
             var lastPriceTimestamp = await dbContext.Cryptocurrencyprices
                 .Where(p => p.Cryptocurrencyid == cryptocurrencyId)
                 .OrderByDescending(p => p.Timestamp)
@@ -276,12 +204,12 @@ public class DataFillerService
                 .FirstOrDefaultAsync();
 
             var sinceDate = lastPriceTimestamp != default
-                ? lastPriceTimestamp.AddDays(1) // Start from next day to avoid duplicates
+                ? lastPriceTimestamp.AddDays(1) 
                 : new DateTime(2014, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
             long sinceMs = new DateTimeOffset(sinceDate).ToUnixTimeMilliseconds();
 
-            if (sinceDate >= DateTime.UtcNow.AddDays(-1).Date)
+            if (sinceDate > DateTime.UtcNow.AddDays(-1).Date)
             {
                 _logger.LogInformation("Symbol {Symbol} is up-to-date. Skipping.", symbol);
                 return 0;
@@ -291,7 +219,6 @@ public class DataFillerService
 
             var allCandles = new List<OHLCV>();
 
-            // Fetch OHLCV data
             while (true)
             {
                 var ohlcvList = await _exchangeClient.FetchOHLCV(symbol, "1d", sinceMs, 1000);
@@ -309,7 +236,6 @@ public class DataFillerService
                 await Task.Delay(100);
             }
 
-            // Transform to price entities
             var newPrices = allCandles
                 .Where(c => c.timestamp >= new DateTimeOffset(sinceDate).ToUnixTimeMilliseconds())
                 .Select(candle => new Cryptocurrencyprice
@@ -332,7 +258,6 @@ public class DataFillerService
                 return 0;
             }
 
-            // Insert in batches to avoid huge transactions
             const int batchSize = 1000;
             int inserted = 0;
 

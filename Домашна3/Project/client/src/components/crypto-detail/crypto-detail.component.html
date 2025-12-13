@@ -81,7 +81,9 @@
     <!-- Timeframe Analysis -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
       <!-- Daily Analysis -->
-      <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700">
+      <div (click)="selectTimeframe('daily')"
+           class="bg-gray-900/50 p-4 rounded-lg border cursor-pointer transition-all duration-200"
+           [ngClass]="selectedTimeframe === 'daily' ? 'border-green-500 bg-gray-900' : 'border-gray-700 hover:border-gray-600'">
         <div class="flex items-center justify-between mb-2">
           <span class="text-gray-400 text-sm">Daily (1D)</span>
           <span class="text-xs px-2 py-1 rounded-full border"
@@ -95,7 +97,9 @@
       </div>
 
       <!-- Weekly Analysis -->
-      <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700">
+      <div (click)="selectTimeframe('weekly')"
+           class="bg-gray-900/50 p-4 rounded-lg border cursor-pointer transition-all duration-200"
+           [ngClass]="selectedTimeframe === 'weekly' ? 'border-green-500 bg-gray-900' : 'border-gray-700 hover:border-gray-600'">
         <div class="flex items-center justify-between mb-2">
           <span class="text-gray-400 text-sm">Weekly (1W)</span>
           <span class="text-xs px-2 py-1 rounded-full border"
@@ -109,7 +113,9 @@
       </div>
 
       <!-- Monthly Analysis -->
-      <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700">
+      <div (click)="selectTimeframe('monthly')"
+           class="bg-gray-900/50 p-4 rounded-lg border cursor-pointer transition-all duration-200"
+           [ngClass]="selectedTimeframe === 'monthly' ? 'border-green-500 bg-gray-900' : 'border-gray-700 hover:border-gray-600'">
         <div class="flex items-center justify-between mb-2">
           <span class="text-gray-400 text-sm">Monthly (1M)</span>
           <span class="text-xs px-2 py-1 rounded-full border"
@@ -123,9 +129,11 @@
       </div>
     </div>
 
-    <!-- Daily Indicators -->
-    <div *ngIf="technicalAnalysis.dailyAnalysis.indicatorSignals.length > 0">
-      <h4 class="text-lg font-semibold text-gray-100 mb-4">Daily Indicators</h4>
+    <!-- Indicators -->
+    <div *ngIf="getSelectedAnalysis() && getSelectedAnalysis()!.indicatorSignals.length > 0">
+      <h4 class="text-lg font-semibold text-gray-100 mb-4">
+        {{ selectedTimeframe === 'daily' ? 'Daily' : selectedTimeframe === 'weekly' ? 'Weekly' : 'Monthly' }} Indicators
+      </h4>
 
       <!-- Oscillators -->
       <div class="mb-6">
@@ -187,3 +195,4 @@
     </div>
   </div>
 </div>
+

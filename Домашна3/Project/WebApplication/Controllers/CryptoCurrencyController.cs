@@ -46,8 +46,7 @@ public class CryptoCurrencyController : ControllerBase
     [HttpGet("analysis/{id}")]
     public async Task<IActionResult> GetLastNDaysOfCurrencyAnalysis([FromRoute] int id)
     {
-        var data =
-            await _taService.PerformTechnicalAnalysis(id);
+        var data = await _taService.PerformTechnicalAnalysis(id);
         return Ok(data);
     }
 

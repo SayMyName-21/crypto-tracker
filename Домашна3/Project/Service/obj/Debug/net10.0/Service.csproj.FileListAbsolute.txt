@@ -120,3 +120,4 @@ C:\Users\Martin\RiderProjects\dasproektdomasno3\Домашна3\Project\Service\
 C:\Users\Martin\RiderProjects\dasproektdomasno3\Домашна3\Project\Service\obj\Debug\net10.0\refint\Service.dll
 C:\Users\Martin\RiderProjects\dasproektdomasno3\Домашна3\Project\Service\obj\Debug\net10.0\Service.pdb
 C:\Users\Martin\RiderProjects\dasproektdomasno3\Домашна3\Project\Service\obj\Debug\net10.0\ref\Service.dll
+C:\Users\Martin\RiderProjects\dasproektdomasno3\Домашна3\Project\Service\bin\Debug\net10.0\Accord.dll.config

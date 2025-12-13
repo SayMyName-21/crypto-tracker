@@ -18,6 +18,7 @@ export class CryptoDetailComponent implements OnInit {
   technicalAnalysis?: TechnicalAnalysis;
   oscillators: any[] = [];
   movingAverages: any[] = [];
+  selectedTimeframe: 'daily' | 'weekly' | 'monthly' = 'daily';
   timeframes = [7, 30, 90, 365, 3650];
   selectedDays: number = 7;
   prices!: Observable<Cryptocurrency[]>;
@@ -40,8 +41,8 @@ export class CryptoDetailComponent implements OnInit {
         if (found) {
           this.currency = found;
           this.initChartOptions();
-          this.loadHistoricalData(id, this.selectedDays);
           this.loadTechnicalAnalysis(id);
+          this.loadHistoricalData(id, this.selectedDays);
         } else {
           this.router.navigate(['/']);
         }
@@ -53,20 +54,42 @@ export class CryptoDetailComponent implements OnInit {
     this.cryptoService.getTechnicalAnalysis(id).subscribe({
       next: (data) => {
         this.technicalAnalysis = data;
-        this.oscillators = data.dailyAnalysis.indicatorSignals.filter(
-          indicator => indicator.type === 'Oscillator'
-        );
-        this.movingAverages = data.dailyAnalysis.indicatorSignals.filter(
-          indicator => indicator.type === 'Moving Average'
-        );
+        this.updateIndicators();
         console.log('Technical Analysis:', data);
-        console.log('Oscillators:', this.oscillators);
-        console.log('Moving Averages:', this.movingAverages);
       },
       error: (error) => {
         console.error('Error loading technical analysis:', error);
       }
     });
+  }
+
+  updateIndicators(): void {
+    if (!this.technicalAnalysis) return;
+
+    let analysis;
+    switch (this.selectedTimeframe) {
+      case 'daily':
+        analysis = this.technicalAnalysis.dailyAnalysis;
+        break;
+      case 'weekly':
+        analysis = this.technicalAnalysis.weeklyAnalysis;
+        break;
+      case 'monthly':
+        analysis = this.technicalAnalysis.monthlyAnalysis;
+        break;
+    }
+
+    this.oscillators = analysis.indicatorSignals.filter(
+      indicator => indicator.type === 'Oscillator'
+    );
+    this.movingAverages = analysis.indicatorSignals.filter(
+      indicator => indicator.type === 'Moving Average'
+    );
+  }
+
+  selectTimeframe(timeframe: 'daily' | 'weekly' | 'monthly'): void {
+    this.selectedTimeframe = timeframe;
+    this.updateIndicators();
   }
 
   loadHistoricalData(id: number, days: number): void {
@@ -79,9 +102,12 @@ export class CryptoDetailComponent implements OnInit {
         next: (data) => {
           const newData = this.prepareChartData(data);
 
-          this.chartData = { ...newData, datasets: [...newData.datasets] };
-          this.chartOptions = { ...this.chartOptions };
-          this.chart?.chart.update();
+          this.chartData = {...newData, datasets: [...newData.datasets]};
+          this.chartOptions = {...this.chartOptions};
+
+          setTimeout(() => {
+            this.chart?.chart?.update();
+          }, 30);
         }
       }
     );
@@ -221,6 +247,41 @@ export class CryptoDetailComponent implements OnInit {
     if (signal === 'BUY') return 'bg-green-900/30 text-green-400 border-green-500/30';
     if (signal === 'SELL') return 'bg-red-900/30 text-red-400 border-red-500/30';
     if (signal === 'HOLD') return 'bg-yellow-900/30 text-yellow-400 border-yellow-500/30';
+    if (signal === 'INSUFFICIENT DATA') return 'bg-gray-900/30 text-gray-400 border-gray-500/30';
     return 'bg-gray-900/30 text-gray-400 border-gray-500/30';
+  }
+
+  getSelectedAnalysis() {
+    if (!this.technicalAnalysis) return null;
+    let analysis;
+    switch (this.selectedTimeframe) {
+      case 'daily':
+        analysis = this.technicalAnalysis.dailyAnalysis;
+        this.oscillators = analysis.indicatorSignals.filter(
+          indicator => indicator.type === 'Oscillator'
+        );
+        this.movingAverages = analysis.indicatorSignals.filter(
+          indicator => indicator.type === 'Moving Average'
+        );
+        return this.technicalAnalysis.dailyAnalysis;
+      case 'weekly':
+        analysis = this.technicalAnalysis.weeklyAnalysis;
+        this.oscillators = analysis.indicatorSignals.filter(
+          indicator => indicator.type === 'Oscillator'
+        );
+        this.movingAverages = analysis.indicatorSignals.filter(
+          indicator => indicator.type === 'Moving Average'
+        );
+        return this.technicalAnalysis.weeklyAnalysis;
+      case 'monthly':
+        analysis = this.technicalAnalysis.monthlyAnalysis;
+        this.oscillators = analysis.indicatorSignals.filter(
+          indicator => indicator.type === 'Oscillator'
+        );
+        this.movingAverages = analysis.indicatorSignals.filter(
+          indicator => indicator.type === 'Moving Average'
+        );
+        return this.technicalAnalysis.monthlyAnalysis;
+    }
   }
 }

@@ -17,6 +17,29 @@
           "WebApplication.dll": {}
         }
       },
+      "Accord/3.8.0": {
+        "runtime": {
+          "lib/netstandard2.0/Accord.dll": {
+            "assemblyVersion": "3.8.0.0",
+            "fileVersion": "3.8.0.6134"
+          }
+        }
+      },
+      "Accord.Math/3.8.0": {
+        "dependencies": {
+          "Accord": "3.8.0"
+        },
+        "runtime": {
+          "lib/netstandard2.0/Accord.Math.Core.dll": {
+            "assemblyVersion": "3.8.0.0",
+            "fileVersion": "3.8.0.6134"
+          },
+          "lib/netstandard2.0/Accord.Math.dll": {
+            "assemblyVersion": "3.8.0.0",
+            "fileVersion": "3.8.0.6134"
+          }
+        }
+      },
       "ccxt/4.5.24": {
         "dependencies": {
           "Google.Protobuf": "3.31.1",
@@ -34,6 +57,97 @@
           "lib/net5.0/Google.Protobuf.dll": {
             "assemblyVersion": "3.31.1.0",
             "fileVersion": "3.31.1.0"
+          }
+        }
+      },
+      "HDF.PInvoke.1.10/1.10.612": {
+        "runtime": {
+          "lib/netstandard2.0/HDF.PInvoke.1.10.dll": {
+            "assemblyVersion": "1.10.612.0",
+            "fileVersion": "1.10.612.0"
+          }
+        },
+        "runtimeTargets": {
+          "runtimes/linux-x64/native/libhdf5.so": {
+            "rid": "linux-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/linux-x64/native/libhdf5_hl.so": {
+            "rid": "linux-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/osx-x64/native/libhdf5.103.2.0.dylib": {
+            "rid": "osx-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/osx-x64/native/libhdf5.103.dylib": {
+            "rid": "osx-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/osx-x64/native/libhdf5.dylib": {
+            "rid": "osx-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/osx-x64/native/libhdf5_hl.100.1.3.dylib": {
+            "rid": "osx-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/osx-x64/native/libhdf5_hl.100.dylib": {
+            "rid": "osx-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/osx-x64/native/libhdf5_hl.dylib": {
+            "rid": "osx-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x64/native/hdf5.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x64/native/hdf5_hl.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x86/native/hdf5.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x86/native/hdf5_hl.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "HDF5-CSharp/1.19.0": {
+        "dependencies": {
+          "HDF.PInvoke.1.10": "1.10.612",
+          "PureHDF": "1.0.0-beta.2",
+          "System.Resources.Extensions": "7.0.0"
+        },
+        "runtime": {
+          "lib/net7.0/HDF5CSharp.dll": {
+            "assemblyVersion": "1.19.0.0",
+            "fileVersion": "1.19.0.0"
+          }
+        }
+      },
+      "MethodBoundaryAspect.Fody/2.0.149": {
+        "runtime": {
+          "lib/netstandard2.1/MethodBoundaryAspect.dll": {
+            "assemblyVersion": "2.0.149.0",
+            "fileVersion": "2.0.149.0"
           }
         }
       },
@@ -96,11 +210,169 @@
           }
         }
       },
+      "Numpy/3.11.1.35": {
+        "dependencies": {
+          "Python.Included": "3.11.1"
+        },
+        "runtime": {
+          "lib/netstandard2.0/Numpy.dll": {
+            "assemblyVersion": "3.10.0.0",
+            "fileVersion": "3.10.0.0"
+          }
+        }
+      },
+      "OneOf/3.0.263": {
+        "runtime": {
+          "lib/netstandard2.0/OneOf.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Protobuf.Text/0.7.2": {
+        "dependencies": {
+          "Google.Protobuf": "3.31.1"
+        },
+        "runtime": {
+          "lib/net6.0/Protobuf.Text.dll": {
+            "assemblyVersion": "0.7.2.0",
+            "fileVersion": "0.7.2.0"
+          }
+        }
+      },
+      "PureHDF/1.0.0-beta.2": {
+        "runtime": {
+          "lib/net7.0/PureHDF.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Python.Deployment/2.0.0": {
+        "runtime": {
+          "lib/netstandard2.0/Python.Deployment.dll": {
+            "assemblyVersion": "1.5.0.0",
+            "fileVersion": "1.5.0.0"
+          }
+        }
+      },
+      "Python.Included/3.11.1": {
+        "dependencies": {
+          "Python.Deployment": "2.0.0",
+          "pythonnet": "3.0.1"
+        },
+        "runtime": {
+          "lib/netstandard2.0/Python.Included.dll": {
+            "assemblyVersion": "3.10.0.0",
+            "fileVersion": "3.10.0.0"
+          }
+        }
+      },
+      "pythonnet/3.0.1": {
+        "runtime": {
+          "lib/netstandard2.0/Python.Runtime.dll": {
+            "assemblyVersion": "3.0.1.0",
+            "fileVersion": "3.0.1.0"
+          }
+        }
+      },
+      "Razorvine.Pickle/1.4.0": {
+        "runtime": {
+          "lib/netstandard2.0/Razorvine.Pickle.dll": {
+            "assemblyVersion": "1.4.0.0",
+            "fileVersion": "1.4.0.0"
+          }
+        }
+      },
+      "SciSharp.TensorFlow.Redist/2.16.0": {
+        "runtimeTargets": {
+          "runtimes/linux-x64/native/libtensorflow.so": {
+            "rid": "linux-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/linux-x64/native/libtensorflow_framework.so.2": {
+            "rid": "linux-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x64/native/tensorflow.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "Serilog/2.10.0": {
+        "runtime": {
+          "lib/netstandard2.1/Serilog.dll": {
+            "assemblyVersion": "2.0.0.0",
+            "fileVersion": "2.10.0.0"
+          }
+        }
+      },
+      "Serilog.Sinks.Console/4.1.0": {
+        "dependencies": {
+          "Serilog": "2.10.0"
+        },
+        "runtime": {
+          "lib/net5.0/Serilog.Sinks.Console.dll": {
+            "assemblyVersion": "4.1.0.0",
+            "fileVersion": "4.1.0.0"
+          }
+        }
+      },
+      "SharpZipLib/1.4.2": {
+        "runtime": {
+          "lib/net6.0/ICSharpCode.SharpZipLib.dll": {
+            "assemblyVersion": "1.4.2.13",
+            "fileVersion": "1.4.2.13"
+          }
+        }
+      },
       "Skender.Stock.Indicators/2.7.0": {
         "runtime": {
           "lib/net10.0/Skender.Stock.Indicators.dll": {
             "assemblyVersion": "2.7.0.0",
             "fileVersion": "2.7.0.0"
+          }
+        }
+      },
+      "System.Resources.Extensions/7.0.0": {
+        "runtime": {
+          "lib/net7.0/System.Resources.Extensions.dll": {
+            "assemblyVersion": "7.0.0.0",
+            "fileVersion": "7.0.22.51805"
+          }
+        }
+      },
+      "TensorFlow.Keras/0.15.0": {
+        "dependencies": {
+          "HDF5-CSharp": "1.19.0",
+          "MethodBoundaryAspect.Fody": "2.0.149",
+          "SharpZipLib": "1.4.2",
+          "TensorFlow.NET": "0.150.0"
+        },
+        "runtime": {
+          "lib/net6.0/Tensorflow.Keras.dll": {
+            "assemblyVersion": "0.15.0.0",
+            "fileVersion": "0.15.0.0"
+          }
+        }
+      },
+      "TensorFlow.NET/0.150.0": {
+        "dependencies": {
+          "MethodBoundaryAspect.Fody": "2.0.149",
+          "Newtonsoft.Json": "13.0.4",
+          "OneOf": "3.0.263",
+          "Protobuf.Text": "0.7.2",
+          "Razorvine.Pickle": "1.4.0",
+          "Serilog.Sinks.Console": "4.1.0"
+        },
+        "runtime": {
+          "lib/net6.0/Tensorflow.Binding.dll": {
+            "assemblyVersion": "0.150.0.0",
+            "fileVersion": "0.150.0.0"
           }
         }
       },
@@ -131,9 +403,14 @@
       },
       "Service/1.0.0": {
         "dependencies": {
+          "Accord.Math": "3.8.0",
           "Domain": "1.0.0",
+          "Numpy": "3.11.1.35",
           "Repository": "1.0.0",
+          "SciSharp.TensorFlow.Redist": "2.16.0",
           "Skender.Stock.Indicators": "2.7.0",
+          "TensorFlow.Keras": "0.15.0",
+          "TensorFlow.NET": "0.150.0",
           "ccxt": "4.5.24"
         },
         "runtime": {
@@ -151,6 +428,20 @@
       "serviceable": false,
       "sha512": ""
     },
+    "Accord/3.8.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-7kJrB570dO5ELim+2KWQNozuvWO9/BuZfZspdFy36fcWPNF2CEccblLuILeUlI8QJYd2DlBy0bfK8BlCx/uayA==",
+      "path": "accord/3.8.0",
+      "hashPath": "accord.3.8.0.nupkg.sha512"
+    },
+    "Accord.Math/3.8.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-K3dzeQjDIrwRnoTRoMOoIbul2Uc0B8cnEtdrSlirmIo37C+jVkmYpJzme/z4Kg99XR2Vj5W5TTNlhjn+AKR+8A==",
+      "path": "accord.math/3.8.0",
+      "hashPath": "accord.math.3.8.0.nupkg.sha512"
+    },
     "ccxt/4.5.24": {
       "type": "package",
       "serviceable": true,
@@ -164,6 +455,27 @@
       "sha512": "sha512-gSnJbUmGiOTdWddPhqzrEscHq9Ls6sqRDPB9WptckyjTUyx70JOOAaDLkFff8gManZNN3hllQ4aQInnQyq/Z/A==",
       "path": "google.protobuf/3.31.1",
       "hashPath": "google.protobuf.3.31.1.nupkg.sha512"
+    },
+    "HDF.PInvoke.1.10/1.10.612": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-cclJvJQJwVLZZ7Qwp2507/ML3KYN10Kk069kg1+6DYLfoN410SiOxRn4lztZipcyot4pi26dTiGi9vnSWoB77Q==",
+      "path": "hdf.pinvoke.1.10/1.10.612",
+      "hashPath": "hdf.pinvoke.1.10.1.10.612.nupkg.sha512"
+    },
+    "HDF5-CSharp/1.19.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-eWDi9FqnNKww7d/EWijIOsnypN8Wlw0Rjaq4v8GwGYcscC/UXu3QkQZi2Q4A0Cx3N1PVCmoc/nXQXCYUUA+G7g==",
+      "path": "hdf5-csharp/1.19.0",
+      "hashPath": "hdf5-csharp.1.19.0.nupkg.sha512"
+    },
+    "MethodBoundaryAspect.Fody/2.0.149": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-sKKEdwd/ETEbp0XTM5vhdXsGiKRQbmsgPmt3mpqM/Emzu3UHqyBMyO/1JicCp+AQ5pVozjC2Nlv/0KvriVi2ZA==",
+      "path": "methodboundaryaspect.fody/2.0.149",
+      "hashPath": "methodboundaryaspect.fody.2.0.149.nupkg.sha512"
     },
     "Microsoft.EntityFrameworkCore/10.0.0": {
       "type": "package",
@@ -207,12 +519,117 @@
       "path": "npgsql.entityframeworkcore.postgresql/10.0.0",
       "hashPath": "npgsql.entityframeworkcore.postgresql.10.0.0.nupkg.sha512"
     },
+    "Numpy/3.11.1.35": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-GEcBmrAW5+CfxPj8GB/CWhuuf85i0xOowE36gwI+799rZZVscjz23G0oOaCTOqIk8JEvf/BAAD8XdEKtWBDGKA==",
+      "path": "numpy/3.11.1.35",
+      "hashPath": "numpy.3.11.1.35.nupkg.sha512"
+    },
+    "OneOf/3.0.263": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-2xXFnUxkAA0rJ2sJz9FPeW/gzJIBvyj+xIvfTIkz42pz9JlcYse4/rwRnkmCsYxw6osy1whnBO6Ox6HBKEqDMw==",
+      "path": "oneof/3.0.263",
+      "hashPath": "oneof.3.0.263.nupkg.sha512"
+    },
+    "Protobuf.Text/0.7.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-xwhiptA+8dMgFX8N3V3FD6SD5N9jMsx/9OHw9+xWgRTaSjsLUDSuw2u94D8IBDS2z7s7ESLTOUqSyLZggE0p4w==",
+      "path": "protobuf.text/0.7.2",
+      "hashPath": "protobuf.text.0.7.2.nupkg.sha512"
+    },
+    "PureHDF/1.0.0-beta.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Zbfy5FnLAyuVBUWFi8Gea+8BBQB+wbzs6mpGeldnZVhiqIAOenYSkwSOgt2LtLRVBs97LN7d7AXx6xjs+MBL3Q==",
+      "path": "purehdf/1.0.0-beta.2",
+      "hashPath": "purehdf.1.0.0-beta.2.nupkg.sha512"
+    },
+    "Python.Deployment/2.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-if4M/aBaQWx1ENSUy12XKYTz2zKWpJiHhOXLhOdYj+g3UQy70sOplSyTrw5aNOMvUXkPbGrKNGfWXRB5ffevjQ==",
+      "path": "python.deployment/2.0.0",
+      "hashPath": "python.deployment.2.0.0.nupkg.sha512"
+    },
+    "Python.Included/3.11.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-RTXUIfyie6ekfKGOCXppfuZWaAtw891r6EHJtIhEI/WtlJtCo3SmcRlhElIEZZ284WE96e1q6I3RiLqw1fm8dg==",
+      "path": "python.included/3.11.1",
+      "hashPath": "python.included.3.11.1.nupkg.sha512"
+    },
+    "pythonnet/3.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-FYgnTnIUDE/9CC1m/046UvevJW9RYLtvyc98pycc+76lFG+MdTlwkKoG63RkvPKgbqlJJSMqu8zxeiqHS8vR9Q==",
+      "path": "pythonnet/3.0.1",
+      "hashPath": "pythonnet.3.0.1.nupkg.sha512"
+    },
+    "Razorvine.Pickle/1.4.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Muw+ehQ80owJ45blZIsHG9MNVZJd+kFmbpwm9z07XPXMqlEU3lvOOPVxvCZAK0Gc/gvKju7p4vw2jqfAQGCDHQ==",
+      "path": "razorvine.pickle/1.4.0",
+      "hashPath": "razorvine.pickle.1.4.0.nupkg.sha512"
+    },
+    "SciSharp.TensorFlow.Redist/2.16.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-2RFkGfdTIoo8ineDUhQyjTNjXzrVLvPmgI4IaRLxqXy2TeepCmRLKG4CTN71IGC2hkPnnKyPIaXv3jkN+QcTFw==",
+      "path": "scisharp.tensorflow.redist/2.16.0",
+      "hashPath": "scisharp.tensorflow.redist.2.16.0.nupkg.sha512"
+    },
+    "Serilog/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-+QX0hmf37a0/OZLxM3wL7V6/ADvC1XihXN4Kq/p6d8lCPfgkRdiuhbWlMaFjR9Av0dy5F0+MBeDmDdRZN/YwQA==",
+      "path": "serilog/2.10.0",
+      "hashPath": "serilog.2.10.0.nupkg.sha512"
+    },
+    "Serilog.Sinks.Console/4.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-K6N5q+5fetjnJPvCmkWOpJ/V8IEIoMIB1s86OzBrbxwTyHxdx3pmz4H+8+O/Dc/ftUX12DM1aynx/dDowkwzqg==",
+      "path": "serilog.sinks.console/4.1.0",
+      "hashPath": "serilog.sinks.console.4.1.0.nupkg.sha512"
+    },
+    "SharpZipLib/1.4.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-yjj+3zgz8zgXpiiC3ZdF/iyTBbz2fFvMxZFEBPUcwZjIvXOf37Ylm+K58hqMfIBt5JgU/Z2uoUS67JmTLe973A==",
+      "path": "sharpziplib/1.4.2",
+      "hashPath": "sharpziplib.1.4.2.nupkg.sha512"
+    },
     "Skender.Stock.Indicators/2.7.0": {
       "type": "package",
       "serviceable": true,
       "sha512": "sha512-pWTlrvoWgDa8OW0tfjrM5Ffw4IRzl8dVWGFcFDlAbcpX7qklbJzSJR8hv8Dt9c9tMeEn+DjrOqs8wNqbxz8XWg==",
       "path": "skender.stock.indicators/2.7.0",
       "hashPath": "skender.stock.indicators.2.7.0.nupkg.sha512"
+    },
+    "System.Resources.Extensions/7.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-65ufm9ABXvxRkQ//hMcUDrQXbGWkC7z0WWZAvHlQ6Qv+JmrIwHH1lmX8aXlNlXpIrT9KxDpuZPqJTVqqwzMD8Q==",
+      "path": "system.resources.extensions/7.0.0",
+      "hashPath": "system.resources.extensions.7.0.0.nupkg.sha512"
+    },
+    "TensorFlow.Keras/0.15.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-viQAIDf+fEjdazXi9xPIvd1Kx9rsxzutWcsdsSH/Q5GQJ8XhUnZrWwiHSvcWdO1TIoSfPyyxFoQFIULyKeOcNg==",
+      "path": "tensorflow.keras/0.15.0",
+      "hashPath": "tensorflow.keras.0.15.0.nupkg.sha512"
+    },
+    "TensorFlow.NET/0.150.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-oWGYeA9btwWKEBGhmD9Y7mlOhdGimjYKFl5WyiYMAHmxlgtvWtfvI1GSV9BI4qzy2rP/AjVhByS/4w0pOJ3ePw==",
+      "path": "tensorflow.net/0.150.0",
+      "hashPath": "tensorflow.net.0.150.0.nupkg.sha512"
     },
     "Domain/1.0.0": {
       "type": "project",

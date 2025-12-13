@@ -18,13 +18,13 @@ public partial class TaService
 
     private IEnumerable<Quote> MapToQuotes(List<Cryptocurrencyprice> prices)
     {
-        return prices.OrderBy(p => p.Timestamp) 
+        return prices.OrderBy(p => p.Timestamp)
             .Select(p => new Quote
             {
                 Date = p.Timestamp,
-                Open = p.Open ?? p.Close ?? 0m,    
-                High = p.High ?? p.Close ?? 0m,    
-                Low = p.Low ?? p.Close ?? 0m,      
+                Open = p.Open ?? p.Close ?? 0m,
+                High = p.High ?? p.Close ?? 0m,
+                Low = p.Low ?? p.Close ?? 0m,
                 Close = p.Close ?? 0m,
                 Volume = p.Volume ?? 0m
             });
@@ -33,10 +33,8 @@ public partial class TaService
     public async Task<TechnicalAnalysisResult> PerformTechnicalAnalysis(int cryptoId)
     {
         var dailyData = await _cryptoCurrenciesService.GetHistoricalPricesAsync(cryptoId, 250);
-        
-        var weeklyData = await _cryptoCurrenciesService.GetHistoricalPricesAsync(cryptoId, 365);
-
-        var monthlyData = await _cryptoCurrenciesService.GetHistoricalPricesAsync(cryptoId, 730);
+        var weeklyData = await _cryptoCurrenciesService.GetHistoricalPricesAsync(cryptoId, 450);
+        var monthlyData = await _cryptoCurrenciesService.GetHistoricalPricesAsync(cryptoId, 900);
 
         var dailyQuotes = MapToQuotes(dailyData);
         var weeklyQuotes = AggregateToWeekly(MapToQuotes(weeklyData));
@@ -97,7 +95,15 @@ public partial class TaService
     {
         var quotesList = quotes.ToList();
         
-        if (quotesList.Count < 210) 
+        var (shortPeriod, longPeriod, minRequired) = timeframe switch
+        {
+            "1D" => (50, 200, 210),
+            "1W" => (10, 40, 50),
+            "1M" => (6, 24, 30), 
+            _ => (50, 200, 210)
+        };
+        
+        if (quotesList.Count < minRequired) 
         {
             return new TimeframeAnalysis
             {
@@ -110,17 +116,17 @@ public partial class TaService
 
         var signals = new List<IndicatorSignal>
         {
-            CalculateRsiSignal(quotesList),
-            CalculateMacdSignal(quotesList),
-            CalculateStochasticSignal(quotesList),
-            CalculateAdxSignal(quotesList), 
-            CalculateCciSignal(quotesList),
+            CalculateRsiSignal(quotesList, 14),
+            CalculateMacdSignal(quotesList, 12, 26, 9),
+            CalculateStochasticSignal(quotesList, 14, 3),
+            CalculateAdxSignal(quotesList, 14), 
+            CalculateCciSignal(quotesList, 20),
             
-            CalculateSmaSignal(quotesList), 
-            CalculateEmaSignal(quotesList), 
-            CalculateWmaSignal(quotesList), 
-            CalculateBollingerSignal(quotesList), 
-            CalculateVolumeMaSignal(quotesList)
+            CalculateSmaSignal(quotesList, shortPeriod, longPeriod), 
+            CalculateEmaSignal(quotesList, shortPeriod, longPeriod), 
+            CalculateWmaSignal(quotesList, shortPeriod), 
+            CalculateBollingerSignal(quotesList, 20), 
+            CalculateVolumeMaSignal(quotesList, 20)
         };
 
         string decision = DetermineTimeframeDecision(signals);
@@ -166,9 +172,9 @@ public partial class TaService
             (decisions.GetValueOrDefault(monthly, 0) * 3); 
 
         if (overallScore >= 6) return "STRONG BUY";
-        if (overallScore >= 2) return "BUY";
+        if (overallScore >= 1) return "BUY";
         if (overallScore <= -6) return "STRONG SELL";
-        if (overallScore <= -2) return "SELL";
+        if (overallScore <= -1) return "SELL";
         
         return "NEUTRAL (HOLD)";
     }
