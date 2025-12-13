@@ -24,3 +24,35 @@ CREATE TABLE IF NOT EXISTS analysis_results (
 CREATE INDEX idx_analysis_symbol ON analysis_results(symbol);
 ```
 
+## Technical analysis:
+### Oscillators
+```python
+-RSIIndicator()
+-StochasticOscillator()
+-MACD()
+-ADXIndicator()
+-CCI(simple)
+```
+
+### Moving Averages
+```python
+-SMA
+-EMA
+-WMA
+-Bollinger Band High
+-Bollinger Band Low
+-Vol SMA
+```
+
+## LSTM Predict:
+### TensorFlow/Keras:
+```python
+-scaler = MinMaxScaler()
+-model = Sequential([
+	        LSTM(64, input_shape=(X_train.shape[1], X_train.shape[2]), return_sequences=True),
+	        Dropout(0.2),
+	        LSTM(32),
+	    		Dense(1)
+		])
+-model.compile(optimizer='adam', loss='mse')
+```
