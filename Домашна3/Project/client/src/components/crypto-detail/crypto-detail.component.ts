@@ -1,4 +1,4 @@
-﻿import {Component, OnInit, ViewChild} from '@angular/core';
+﻿import {ChangeDetectorRef, Component, OnInit, ViewChild} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Cryptocurrency, CryptoService, TechnicalAnalysis} from '../../services/crypto.service';
 import {CommonModule} from '@angular/common';
@@ -29,7 +29,8 @@ export class CryptoDetailComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private cryptoService: CryptoService
+    private cryptoService: CryptoService,
+    private cdr: ChangeDetectorRef
   ) {
   }
 
@@ -43,6 +44,7 @@ export class CryptoDetailComponent implements OnInit {
           this.initChartOptions();
           this.loadTechnicalAnalysis(id);
           this.loadHistoricalData(id, this.selectedDays);
+          this.cdr.detectChanges();
         } else {
           this.router.navigate(['/']);
         }
@@ -55,10 +57,12 @@ export class CryptoDetailComponent implements OnInit {
       next: (data) => {
         this.technicalAnalysis = data;
         this.updateIndicators();
+        this.cdr.detectChanges();
         console.log('Technical Analysis:', data);
       },
       error: (error) => {
         console.error('Error loading technical analysis:', error);
+        this.cdr.detectChanges();
       }
     });
   }
@@ -85,6 +89,7 @@ export class CryptoDetailComponent implements OnInit {
     this.movingAverages = analysis.indicatorSignals.filter(
       indicator => indicator.type === 'Moving Average'
     );
+    this.cdr.detectChanges();
   }
 
   selectTimeframe(timeframe: 'daily' | 'weekly' | 'monthly'): void {
@@ -99,18 +104,28 @@ export class CryptoDetailComponent implements OnInit {
 
     this.cryptoService.getHistoricalPrices(id, days)
       .pipe().subscribe({
-        next: (data) => {
-          const newData = this.prepareChartData(data);
+      next: (data) => {
+        const newData = this.prepareChartData(data);
 
-          this.chartData = {...newData, datasets: [...newData.datasets]};
-          this.chartOptions = {...this.chartOptions};
+        this.chartData = {...newData, datasets: [...newData.datasets]};
+        this.chartOptions = {...this.chartOptions};
 
-          setTimeout(() => {
-            this.chart?.chart?.update();
-          }, 30);
-        }
+        this.cdr.detectChanges();
+
+        setTimeout(() => {
+          this.chart?.chart?.update();
+          this.cdr.detectChanges();
+        }, 30);
+      },
+      error: (error) => {
+        console.error('Error loading historical data:', error);
+        this.cdr.detectChanges();
       }
-    );
+    });
+  }
+
+  navigateToLstmPrediction() {
+    this.router.navigate(['/ai', this.currency!.rank]);
   }
 
   prepareChartData(historicalData: Cryptocurrency[]): any {

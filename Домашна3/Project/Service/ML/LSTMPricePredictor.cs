@@ -19,7 +19,7 @@ namespace Service.ML
         private readonly int _lookbackPeriod;
         private readonly int _features;
 
-        public LSTMPricePredictor(int lookbackPeriod = 30, int features = 1)
+        public LSTMPricePredictor(int lookbackPeriod = 180, int features = 1)
         {
             _lookbackPeriod = lookbackPeriod;
             _features = features;
