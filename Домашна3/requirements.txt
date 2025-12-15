@@ -1,10 +1,8 @@
-# core data + analytics
 pandas
 numpy
 scikit-learn
 ta
 
-# PyTorch & Transformers - НЕ извршувајте обичен `pip install "torch"`; треба да се инсталира конкретна PyTorch верзија доколку користите графичка картичка
 torch
 torchvision
 torchaudio
@@ -14,18 +12,14 @@ datasets
 tokenizers
 accelerate
 
-# FastAPI + ASGI
 fastapi
 uvicorn[standard]
 
-# DB / utils
 asyncpg
 psycopg2-binary
 joblib
 python-dotenv
 
-# sentiment fallback
 vaderSentiment
 
-# опционално (ако сакаш да го користиш huggingface Trainer)
 evaluate
