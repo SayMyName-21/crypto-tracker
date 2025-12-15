@@ -9,14 +9,16 @@ public class CryptoCurrencyController : ControllerBase
 {
     private readonly CryptoCurrenciesService _cryptoService;
     private readonly DataFillerService _dataFillerService;
+    private readonly SentimentService _sentimentService;
     private readonly TaService _taService;
 
 
     public CryptoCurrencyController(CryptoCurrenciesService cryptoService, DataFillerService dataFillerService,
-        TaService taService)
+        TaService taService, SentimentService sentimentService)
     {
         _dataFillerService = dataFillerService;
         _taService = taService;
+        _sentimentService = sentimentService;
         _cryptoService = cryptoService;
     }
 
@@ -61,6 +63,25 @@ public class CryptoCurrencyController : ControllerBase
         catch (Exception ex)
         {
             return StatusCode(500, new { error = ex.Message });
+        }
+    }
+
+    [HttpGet("sentiment/{id}")] 
+    public async Task<IActionResult> GetSentimentAnalysis([FromRoute] int id)
+    {
+        try
+        {
+            var sentimentData = await _sentimentService.GetAggregatedSentiment(id);
+
+            return Ok(sentimentData);
+        }
+        catch (ArgumentException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
+        catch (HttpRequestException ex)
+        {
+            return StatusCode(503, new { error = "Analysis Service Unavailable: " + ex.Message });
         }
     }
 }

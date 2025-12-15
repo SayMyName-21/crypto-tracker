@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "GL11oA88qrI=",
+  "dgSpecHash": "4nUriPYgBbk=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Martin\\RiderProjects\\dasproektdomasno3\\Домашна3\\Project\\Service\\Service.csproj",
+  "projectFilePath": "C:\\Users\\Martin\\RiderProjects\\main\\Домашна3\\Project\\Service\\Service.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Martin\\.nuget\\packages\\accord\\3.8.0\\accord.3.8.0.nupkg.sha512",
     "C:\\Users\\Martin\\.nuget\\packages\\accord.math\\3.8.0\\accord.math.3.8.0.nupkg.sha512",

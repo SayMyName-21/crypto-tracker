@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "pdMRdscZVwE=",
+  "dgSpecHash": "Ap1pxXv3feY=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Martin\\RiderProjects\\dasproektdomasno3\\Домашна3\\Project\\Domain\\Domain.csproj",
+  "projectFilePath": "C:\\Users\\Martin\\RiderProjects\\main\\Домашна3\\Project\\Domain\\Domain.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Martin\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
     "C:\\Users\\Martin\\.nuget\\packages\\microsoft.build\\17.7.2\\microsoft.build.17.7.2.nupkg.sha512",

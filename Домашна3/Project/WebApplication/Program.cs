@@ -12,20 +12,22 @@ const string myCorsPolicy = "AngularCorsPolicy";
 
 builder.Services.AddControllers();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                        ?? "Host=localhost;Port=5432;Database=crypto_data;Username=user64;Password=crypto_pass";
 
 builder.Services.AddPooledDbContextFactory<CryptoDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-builder.Services.AddScoped<CryptoDbContext>(provider => 
+builder.Services.AddScoped<CryptoDbContext>(provider =>
     provider.GetRequiredService<IDbContextFactory<CryptoDbContext>>().CreateDbContext());
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+builder.Services.AddHttpClient<PythonAnalysisGateway>();
 builder.Services.AddSingleton<ModelPathProvider>();
 builder.Services.AddScoped<ILSTMPredictionService, LstmPredictionService>();
 builder.Services.AddScoped<DataFillerService>();
-builder.Services.AddScoped<Service.TaService>();
+builder.Services.AddScoped<TaService>();
+builder.Services.AddScoped<SentimentService>();
 builder.Services.AddTransient<CryptoCurrenciesService>();
 builder.Services.AddTransient<CryptoCurrenciesPricesService>();
 

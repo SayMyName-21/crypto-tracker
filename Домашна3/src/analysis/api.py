@@ -49,7 +49,7 @@ def load_symbol_csv(symbol: str) -> pd.DataFrame:
         raise ValueError("CSV-то мора да содржи колона 'datetime'")
     return df.sort_values("datetime").reset_index(drop=True)
 
-@app.get("/api/technical/{symbol}")
+@app.get("/api/technical/{symbol:path}")
 async def api_technical(symbol: str, timeframe: str = "1d", save: bool = False):
     """
     Пресметува индикатори за симболот и timeframe-от. CSV мора да постои на src/analysis/data/{symbol}.csv
@@ -75,7 +75,7 @@ def blocking_train_lstm(symbol: str, lookback: int, epochs: int, batch_size: int
     model, scaler = train_lstm(df, symbol, lookback=lookback, epochs=epochs, batch_size=batch_size, lr=lr, device=('cuda' if torch_cuda_available() else 'cpu'))
     return {"status": "trained", "symbol": symbol}
 
-@app.post("/api/lstm/train/{symbol}")
+@app.post("/api/lstm/train/{symbol:path}")
 async def api_lstm_train(symbol: str, params: TrainParams, background: bool = True):
     """
     Тренира LSTM за симболот. По default се извршува во позадина (не блокира). Ако background=false, се извршува синхроно.
@@ -94,7 +94,7 @@ def torch_cuda_available():
     except Exception:
         return False
 
-@app.get("/api/lstm/predict/{symbol}")
+@app.get("/api/lstm/predict/{symbol:path}")
 async def api_lstm_predict(symbol: str, horizon: int = 7, lookback: int = 30, save: bool = False):
     """
     Предвидува наредни `horizon`-број на денови корситејќи го зачуваниот модел за симболот.
@@ -111,7 +111,7 @@ async def api_lstm_predict(symbol: str, horizon: int = 7, lookback: int = 30, sa
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/api/sentiment/{symbol}")
+@app.get("/api/sentiment/{symbol:path}")
 async def api_sentiment(symbol: str, subreddit: str = None, since_days: int = 7, save: bool = False):
     """
     Едноставен сентимент: превзема reddit mentions (ако е наведен subreddit) и пресметува сентимент via transformers pipeline.
@@ -135,7 +135,7 @@ async def api_sentiment(symbol: str, subreddit: str = None, since_days: int = 7,
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.post("/api/analyze/{symbol}")
+@app.post("/api/analyze/{symbol:path}")
 async def api_full_analysis(symbol: str, timeframe: str = "1d"):
     """
     Извршува техничка -> зачувува -> тренира LSTM (во позадина) -> предвидува (откако моделот постои) -> сентимент.

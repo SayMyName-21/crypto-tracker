@@ -3612,11 +3612,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Martin\\RiderProjects\\dasproektdomasno3\\Домашна3\\Project\\Domain\\Domain.csproj",
+      "projectUniqueName": "C:\\Users\\Martin\\RiderProjects\\main\\Домашна3\\Project\\Domain\\Domain.csproj",
       "projectName": "Domain",
-      "projectPath": "C:\\Users\\Martin\\RiderProjects\\dasproektdomasno3\\Домашна3\\Project\\Domain\\Domain.csproj",
+      "projectPath": "C:\\Users\\Martin\\RiderProjects\\main\\Домашна3\\Project\\Domain\\Domain.csproj",
       "packagesPath": "C:\\Users\\Martin\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Martin\\RiderProjects\\dasproektdomasno3\\Домашна3\\Project\\Domain\\obj\\",
+      "outputPath": "C:\\Users\\Martin\\RiderProjects\\main\\Домашна3\\Project\\Domain\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Martin\\AppData\\Roaming\\NuGet\\NuGet.Config"

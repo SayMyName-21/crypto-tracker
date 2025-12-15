@@ -1,9 +1,11 @@
-﻿// lstm-prediction.component.ts
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+﻿import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ChartModule } from 'primeng/chart';
 import { HttpClient } from '@angular/common/http';
+import { forkJoin } from 'rxjs';
+
+// --- Interfaces ---
 
 interface PredictionPoint {
   date: string;
@@ -37,6 +39,16 @@ interface LstmPrediction {
   trainingDataPoints: number;
 }
 
+// New Interface for Sentiment API
+interface SentimentResult {
+  symbol: string;
+  rawResults: {
+    label: string;
+    score: number;
+  }[];
+  aggregatedScore: number;
+}
+
 @Component({
   selector: 'app-lstm-prediction',
   standalone: true,
@@ -46,18 +58,25 @@ interface LstmPrediction {
 })
 export class LstmPredictionComponent implements OnInit {
   cryptoId: number = 0;
+
+  // Data States
   prediction: LstmPrediction | null = null;
+  sentiment: SentimentResult | null = null;
+
+  // UI States
   loading: boolean = true;
   error: string | null = null;
 
+  // Chart Config
   chartData: any;
   chartOptions: any;
 
+  // Filters
   selectedDaysAhead: number = 7;
   daysAheadOptions: number[] = [1, 3, 7, 14, 30];
 
-  // Change this to your actual API URL
-  private apiUrl = 'http://localhost:5000'; // or whatever port your .NET API runs on
+  // Base API URL (Adjust port if necessary)
+  private readonly baseUrl = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -69,46 +88,52 @@ export class LstmPredictionComponent implements OnInit {
   ngOnInit() {
     this.cryptoId = Number(this.route.snapshot.paramMap.get('id'));
     this.setupChartOptions();
-    this.loadPrediction();
+    this.loadData();
   }
 
-  loadPrediction() {
+  // Load both Prediction and Sentiment data
+  loadData() {
     this.loading = true;
     this.error = null;
     this.prediction = null;
+    this.sentiment = null;
     this.cdr.detectChanges();
 
-    const url = `http://localhost:5185/api/lstmprediction/${this.cryptoId}/predict?daysAhead=${this.selectedDaysAhead}`;
-    console.log('Fetching prediction from:', url);
+    const predictionUrl = `http://localhost:5185/api/lstmprediction/${this.cryptoId}/predict?daysAhead=${this.selectedDaysAhead}`;
+    const sentimentUrl = `http://localhost:5185/api/cryptocurrency/sentiment/${this.cryptoId}`;
 
-    this.http.get<LstmPrediction>(url).subscribe({
-      next: (data) => {
-        console.log('Prediction data received:', data);
-        this.prediction = data;
+    console.log('Fetching data...');
+
+    forkJoin({
+      prediction: this.http.get<LstmPrediction>(predictionUrl),
+      sentiment: this.http.get<SentimentResult>(sentimentUrl)
+    }).subscribe({
+      next: (results) => {
+        console.log('Data received:', results);
+
+        this.prediction = results.prediction;
         this.setupChartData();
+
+        this.sentiment = results.sentiment;
+
         this.loading = false;
         this.cdr.detectChanges();
-        console.log('Loading set to false, change detection triggered');
       },
       error: (err) => {
-        console.error('Error loading prediction:', err);
-        this.error = err.error?.message || 'Failed to load prediction. Model may need training.';
+        console.error('Error loading data:', err);
+        this.error = err.error?.message || 'Failed to load analysis data.';
         this.loading = false;
         this.cdr.detectChanges();
-      },
-      complete: () => {
-        console.log('HTTP request completed');
       }
     });
   }
 
+  // --- Chart Logic ---
+
   setupChartData() {
     if (!this.prediction || !this.prediction.predictions || this.prediction.predictions.length === 0) {
-      console.warn('No prediction data available for chart');
       return;
     }
-
-    console.log('Setting up chart with predictions:', this.prediction.predictions.length);
 
     const labels = this.prediction.predictions.map(p =>
       new Date(p.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -159,28 +184,18 @@ export class LstmPredictionComponent implements OnInit {
         }
       ]
     };
-
-    console.log('Chart data setup complete');
   }
 
   setupChartOptions() {
     this.chartOptions = {
       responsive: true,
       maintainAspectRatio: false,
-      interaction: {
-        mode: 'index',
-        intersect: false
-      },
+      interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: {
           display: true,
           position: 'top',
-          labels: {
-            color: '#9ca3af',
-            font: { size: 12, family: 'Inter, system-ui, sans-serif' },
-            padding: 15,
-            usePointStyle: true
-          }
+          labels: { color: '#9ca3af', usePointStyle: true }
         },
         tooltip: {
           mode: 'index',
@@ -190,19 +205,12 @@ export class LstmPredictionComponent implements OnInit {
           bodyColor: '#d1d5db',
           borderColor: '#374151',
           borderWidth: 1,
-          padding: 12,
-          displayColors: true,
           callbacks: {
             label: (context: any) => {
               let label = context.dataset.label || '';
-              if (label) {
-                label += ': ';
-              }
+              if (label) label += ': ';
               if (context.parsed.y !== null) {
-                label += new Intl.NumberFormat('en-US', {
-                  style: 'currency',
-                  currency: 'USD'
-                }).format(context.parsed.y);
+                label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed.y);
               }
               return label;
             }
@@ -211,40 +219,33 @@ export class LstmPredictionComponent implements OnInit {
       },
       scales: {
         x: {
-          grid: {
-            color: '#374151',
-            drawBorder: false
-          },
-          ticks: {
-            color: '#9ca3af',
-            font: { size: 11 }
-          }
+          grid: { color: '#374151', drawBorder: false },
+          ticks: { color: '#9ca3af', font: { size: 11 } }
         },
         y: {
-          grid: {
-            color: '#374151',
-            drawBorder: false
-          },
+          grid: { color: '#374151', drawBorder: false },
           ticks: {
             color: '#9ca3af',
             font: { size: 11 },
-            callback: function(value: any) {
-              return '$' + value.toLocaleString();
-            }
+            callback: function(value: any) { return '$' + value.toLocaleString(); }
           }
         }
       }
     };
   }
 
+  // --- Event Handlers ---
+
   onDaysAheadChange(days: number) {
     this.selectedDaysAhead = days;
-    this.loadPrediction();
+    this.loadData();
   }
 
   goBack() {
     this.router.navigate(['/detail', this.cryptoId]);
   }
+
+  // --- Formatting & Helpers ---
 
   formatCurrency(value: number, decimals: number = 2): string {
     return new Intl.NumberFormat('en-US', {
@@ -261,10 +262,7 @@ export class LstmPredictionComponent implements OnInit {
 
   formatDate(dateString: string): string {
     return new Date(dateString).toLocaleDateString('en-US', {
-      weekday: 'short',
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
+      weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
     });
   }
 
@@ -285,22 +283,40 @@ export class LstmPredictionComponent implements OnInit {
   }
 
   getMetricColor(metricName: string, value: number): string {
-    if (metricName === 'rSquared') {
-      return value > 0.8 ? 'text-green-400' : value > 0.6 ? 'text-yellow-400' : 'text-red-400';
-    }
-    if (metricName === 'mape') {
-      return value < 5 ? 'text-green-400' : value < 10 ? 'text-yellow-400' : 'text-red-400';
-    }
+    if (metricName === 'rSquared') return value > 0.8 ? 'text-green-400' : value > 0.6 ? 'text-yellow-400' : 'text-red-400';
+    if (metricName === 'mape') return value < 5 ? 'text-green-400' : value < 10 ? 'text-yellow-400' : 'text-red-400';
     return 'text-gray-300';
   }
 
   getMetricQuality(metricName: string, value: number): string {
-    if (metricName === 'rSquared') {
-      return value > 0.8 ? 'Excellent' : value > 0.6 ? 'Good' : 'Needs Improvement';
-    }
-    if (metricName === 'mape') {
-      return value < 5 ? 'Excellent' : value < 10 ? 'Good' : 'Needs Improvement';
-    }
+    if (metricName === 'rSquared') return value > 0.8 ? 'Excellent' : value > 0.6 ? 'Good' : 'Needs Improvement';
+    if (metricName === 'mape') return value < 5 ? 'Excellent' : value < 10 ? 'Good' : 'Needs Improvement';
     return '';
+  }
+
+  // --- Sentiment Specific Helpers ---
+
+  getSentimentLabel(score: number): string {
+    if (score >= 0.5) return 'Strong Buy';
+    if (score > 0) return 'Buy';
+    if (score === 0) return 'Neutral';
+    if (score > -0.5) return 'Sell';
+    return 'Strong Sell';
+  }
+
+  getSentimentColor(score: number): string {
+    if (score > 0) return 'text-green-400';
+    if (score < 0) return 'text-red-400';
+    return 'text-gray-400';
+  }
+
+  getSentimentBgColor(score: number): string {
+    if (score > 0) return 'bg-green-500';
+    if (score < 0) return 'bg-red-500';
+    return 'bg-gray-500';
+  }
+
+  getSentimentPercentage(score: number): number {
+    return ((score + 1) / 2) * 100;
   }
 }

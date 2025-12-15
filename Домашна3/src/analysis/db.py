@@ -2,7 +2,7 @@ import asyncpg
 import os
 import json
 
-DB_USER = os.getenv("DB_USER", "user64")
+DB_USER = os.getenv("DB_USER", "postgres")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "admin")
 DB_HOST = os.getenv("DB_HOST", "localhost")
 DB_PORT = int(os.getenv("DB_PORT", 5432))

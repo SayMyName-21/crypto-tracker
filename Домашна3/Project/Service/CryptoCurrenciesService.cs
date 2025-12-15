@@ -50,7 +50,7 @@ public class CryptoCurrenciesService
 
         return cryptocurrency;
     }
-    
+
     public async Task<List<CryptocurrencyDto>> GetLastNDaysOfCryptocurrencyInfoByIdWithAllPricesNotNullAsync(int id,
         int nDays)
     {
@@ -120,5 +120,19 @@ public class CryptoCurrenciesService
                             && price.Close != null)
             .OrderBy(price => price.Timestamp)
             .ToListAsync();
+    }
+
+    public async Task<string> GetSymbolByIdAsync(int cryptoId)
+    {
+        var cryptocurrency = await _cryptocurrenciesRepository.GetAsync(
+            selector: curr => curr,
+            predicate: curr => curr.Id == cryptoId);
+
+        if (cryptocurrency == null)
+        {
+            throw new KeyNotFoundException($"Cryptocurrency with id {cryptoId} not found");
+        }
+
+        return cryptocurrency.Symbol;
     }
 }
