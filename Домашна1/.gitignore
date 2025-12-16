@@ -1,0 +1,7 @@
+.env
+
+/src/__pycache__/
+
+/src/filters/__pycache__/
+
+/src/utils/__pycache__/

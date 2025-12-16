@@ -1,4 +1,9 @@
-﻿# Default ignored files
+﻿.env
+
+
+
+
+# Default ignored files
 /shelf/
 /workspace.xml
 # Rider ignored files
@@ -16,3 +21,12 @@
 /dataSources.local.xml
 # Editor-based HTTP Client requests
 /httpRequests/
+
+
+
+
+
+/.idea/
+/bin/
+/obj/
+/Folder.DotSettings.User
