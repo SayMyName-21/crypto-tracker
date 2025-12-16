@@ -1,0 +1,42 @@
+@startuml
+title Имплементациска Архитектура
+
+package "Python ETL Pipeline" as PIPE {
+    [filter1_symbol_discovery.py]
+    [filter2_date_checker.py]
+    [filter3_downloader.py]
+    [filter4_transformer.py]
+    [filter5_db_loader_bulk.py]
+    [orchestrator.py]
+}
+
+package "ASP.NET Backend" as BE {
+    [Domain Layer\n(Models, DTOs)]
+    [Repository Layer\n(EF Core, Npgsql)]
+    [Service Layer\nBusiness Logic]
+    [WebApplication\nControllers]
+}
+
+package "Angular Client" as NG {
+    [crypto-list.component]
+    [crypto-detail.component]
+    [crypto.service.ts]
+}
+
+package "Database" as DB {
+    [PostgreSQL]
+}
+
+package "AI Microservice" as AIS {
+    [AnalysisEngine]
+}
+
+'
+' Connections
+'
+NG --> BE : HTTP REST API
+BE --> DB : EF Core / SQL
+PIPE --> DB : COPY bulk insert
+BE --> AIS : async analysis call
+
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+title Conceptual Architecture
+
+skinparam rectangle {
+  BackgroundColor #EFEFEF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+rectangle "Data Sources" as DS {
+    rectangle "Binance\nExchange API" as API
+}
+
+rectangle "Processing Pipeline\n(Pipe & Filter)" as PIPE {
+    rectangle "Filter 1:\nSymbol Discovery"
+    rectangle "Filter 2:\nDate Range Checker"
+    rectangle "Filter 3:\nOHLCV Downloader"
+    rectangle "Filter 4:\nTransformer"
+    rectangle "Filter 5:\nBulk DB Loader"
+}
+
+rectangle "Storage" as ST {
+    rectangle "PostgreSQL\n(OHLVC Table)"
+}
+
+rectangle "Client Layer" as UI {
+    rectangle "Angular Web UI"
+}
+
+rectangle "Server Layer" as BE {
+    rectangle "ASP.NET Core Web API"
+    rectangle "AI Microservice\n(Analysis Engine)"
+}
+
+UI --> BE : HTTP Requests
+BE --> ST : DB Queries
+PIPE --> ST : Bulk Inserts
+PIPE --> API : OHLCV Requests
+BE --> "AI Microservice\n" : Analysis Request
+
+@enduml

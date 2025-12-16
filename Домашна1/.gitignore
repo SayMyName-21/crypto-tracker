@@ -1,3 +1,4 @@
+# ignores added by epsill0n (tidy)
 .env
 
 /src/__pycache__/
@@ -5,3 +6,4 @@
 /src/filters/__pycache__/
 
 /src/utils/__pycache__/
+#

@@ -1,13 +1,5 @@
+# ignores added by epsill0n (tidy)
 .env
-
-/архитектура/scraps
-/архитектура/*.puml
-/архитектура/*_en.png
-
-/архитектура/opis.aux
-/архитектура/opis.log
-/архитектура/opis.out
-/архитектура/opis.synctex.gz
 
 
 /.idea/
@@ -15,3 +7,4 @@
 /obj/
 
 /Folder.DotSettings.User
+#

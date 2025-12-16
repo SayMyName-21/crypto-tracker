@@ -1,0 +1,29 @@
+@startuml
+title Извршна архитектура (Runtime однесувања)
+
+skinparam ArrowColor Black
+
+node "Pipeline Runtime" as PL {
+}
+
+node "Binance API" as API
+node "PostgreSQL" as DB
+node "Angular Web App" as UI
+node "ASP.NET WebServer" as WS
+node "AI Microservice" as AIS
+
+'
+' Pipeline execution: async download -> sync DB writes
+'
+PL -[#000000,dashed]-> API : async fetch_ohlcv()
+PL --> DB : synchronous bulk INSERT
+
+'
+' Web UI execution: sync UI->server, async server->AI, callback AI->server
+'
+UI --> WS : synchronous HTTP request
+WS -[#000000,dashed]-> AIS : async analysis request
+AIS -[#000000,dashed]-> WS : callback (result ready)
+WS --> DB : synchronous DB query
+
+@enduml

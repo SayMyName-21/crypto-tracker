@@ -1,0 +1,12 @@
+@startuml
+skinparam ArrowColor Black
+
+title Execution Connectors
+
+Pipeline -[#000000,dashed]-> ExchangeAPI : async fetch_ohlcv()
+Pipeline --> DB : synchronous bulk INSERT
+WebUI --> WebServer : synchronous HTTP request
+WebServer -[#000000,dashed]-> AISvc : async analysis
+AISvc -[#000000,dashed]-> WebServer : callback (result ready)
+
+@enduml

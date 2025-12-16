@@ -1,0 +1,18 @@
+@startuml
+title Process Model – Pipeline Worker
+
+node "Worker Machine" {
+  frame "Python Process: Pipeline" {
+    component "Main Async Event Loop\n(1 thread)" as Loop
+    component "Downloader Coroutines\n(1000+ tasks)" as Down
+    component "Transformer (Polars)\n(multithreaded)" as Trans
+    component "DB Bulk Loader\n(asyncpg)" as Loader
+  }
+}
+
+Loop --> Down : schedule async tasks
+Down --> Trans : return OHLCV pages
+Trans --> Loader : send batches
+Loader --> "PostgreSQL Server" : COPY command
+
+@enduml

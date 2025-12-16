@@ -1,0 +1,22 @@
+@startuml
+skinparam rectangle {
+  BackgroundColor White
+  RoundCorner 15
+}
+
+title Concurrent Subsystems Model
+
+rectangle "User Browser\n(User-initiated)" as Browser
+rectangle "Web Server (FastAPI)\n(Service)" as WebServer
+rectangle "Pipeline Worker\n(Active)" as Pipeline
+rectangle "AI Analysis Service\n(Service)" as AISvc
+rectangle "PostgreSQL Server\n(Service)" as DB
+
+Browser --> WebServer : HTTP(S) Requests (sync)
+WebServer --> DB : SQL queries (sync)
+WebServer --> AISvc : Analysis Requests (sync/async)
+
+Pipeline --> ExchangeAPI : HTTPS Requests (async)
+Pipeline --> DB : Bulk Inserts (sync)
+
+@enduml

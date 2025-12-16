@@ -1,5 +1,6 @@
-﻿.env
-
+﻿# ignores added by epsill0n (tidy)
+.env
+#
 
 
 
@@ -25,8 +26,9 @@
 
 
 
-
+# ignores added by epsill0n (tidy)
 /.idea/
 /bin/
 /obj/
 /Folder.DotSettings.User
+#

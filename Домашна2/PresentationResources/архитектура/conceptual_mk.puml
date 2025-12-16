@@ -1,0 +1,41 @@
+@startuml
+title Концептуална Архитектура
+
+skinparam rectangle {
+  BackgroundColor #EFEFEF
+  BorderColor #333333
+  RoundCorner 15
+}
+
+rectangle "Извори на податоци" as DS {
+    rectangle "Binance\nExchange API" as API
+}
+
+rectangle "Процесирачки Pipeline\n(Pipe & Filter)" as PIPE {
+    rectangle "Филтер 1:\nSymbol Discovery"
+    rectangle "Филтер 2:\nDate Range Checker"
+    rectangle "Филтер 3:\nOHLCV Downloader"
+    rectangle "Филтер 4:\nTransformer"
+    rectangle "Филтер 5:\nBulk DB Loader"
+}
+
+rectangle "Складиште" as ST {
+    rectangle "PostgreSQL\n(OHLCV Table)"
+}
+
+rectangle "Клиентски слој" as UI {
+    rectangle "Angular Web UI"
+}
+
+rectangle "Серверски слој" as BE {
+    rectangle "ASP.NET Core Web API"
+    rectangle "AI Microservice\n(Analysis Engine)"
+}
+
+UI --> BE : HTTP Барања
+BE --> ST : DB Прашалници
+PIPE --> ST : Bulk Insert-и
+PIPE --> API : OHLCV Барања
+BE --> "AI Microservice\n" : Барање на анализа
+
+@enduml
