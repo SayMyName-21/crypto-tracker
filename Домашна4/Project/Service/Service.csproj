@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\Domain\Domain.csproj" />
+        <ProjectReference Include="..\Repository\Repository.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+      <PackageReference Include="Accord.Math" Version="3.8.0" />
+      <PackageReference Include="ccxt" Version="4.5.24" />
+      <PackageReference Include="Numpy" Version="3.11.1.35" />
+      <PackageReference Include="SciSharp.TensorFlow.Redist" Version="2.16.0" />
+      <PackageReference Include="Skender.Stock.Indicators" Version="2.7.0" />
+      <PackageReference Include="TensorFlow.Keras" Version="0.15.0" />
+      <PackageReference Include="TensorFlow.NET" Version="0.150.0" />
+    </ItemGroup>
+
+</Project>

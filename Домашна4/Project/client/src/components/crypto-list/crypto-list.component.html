@@ -1,0 +1,63 @@
+﻿<div class="crypto-list-container">
+  <div *ngIf="isLoading" class="loading">Loading...</div>
+
+  <div *ngIf="!isLoading">
+    <div class="crypto-grid">
+      <div
+        *ngFor="let crypto of cryptocurrencies"
+        class="crypto-card"
+        (click)="onCryptoClick(crypto.rank)">
+        <div class="crypto-header">
+          <h3>{{ crypto.name }}</h3>
+          <span class="crypto-symbol">{{ crypto.symbol }}</span>
+        </div>
+        <div class="crypto-price">
+          {{ formatCurrency(crypto.price, getPriceDecimals(crypto.price)) }}
+        </div>
+        <div class="crypto-change" [class.positive]="crypto.change24H > 0" [class.negative]="crypto.change24H < 0">
+          {{ crypto.change24H > 0 ? '+' : '' }}{{ crypto.change24H.toFixed(2) }}%
+        </div>
+        <div class="crypto-stats">
+          <div class="stat">
+            <span class="stat-label">Market Cap</span>
+            <span class="stat-value">{{ formatCurrency(crypto.marketCap, 0) }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Volume 24h</span>
+            <span class="stat-value">{{ formatNumber(crypto.volume24H) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pagination-container">
+      <div class="pagination-info">
+        Showing {{ (currentPage * pageSize) + 1 }} - {{ Math.min((currentPage + 1) * pageSize, totalCount) }} of {{ totalCount }}
+      </div>
+
+      <div class="pagination-controls">
+        <button
+          class="pagination-btn"
+          [disabled]="currentPage === 0"
+          (click)="previousPage()">
+          Previous
+        </button>
+
+        <button
+          *ngFor="let page of getPageNumbers()"
+          class="pagination-btn page-number"
+          [class.active]="page === currentPage"
+          (click)="goToPage(page)">
+          {{ page + 1 }}
+        </button>
+
+        <button
+          class="pagination-btn"
+          [disabled]="currentPage >= totalPages - 1"
+          (click)="nextPage()">
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

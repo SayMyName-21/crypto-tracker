@@ -1,0 +1,255 @@
+﻿<div class="min-h-screen bg-gray-900 p-6">
+  <button (click)="goBack()" class="back-button">
+    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+    </svg>
+    Back to Details
+  </button>
+
+  <div *ngIf="loading" class="bg-gray-800 p-8 rounded-xl shadow-lg text-center">
+    <div class="spinner"></div>
+    <p class="text-gray-400 mt-4">Loading Analysis Data...</p>
+  </div>
+
+  <div *ngIf="error && !loading" class="error-card">
+    <svg class="w-6 h-6 text-red-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+    </svg>
+    <div>
+      <p class="text-red-400 font-semibold mb-1">Analysis Error</p>
+      <p class="text-red-300 text-sm">{{ error }}</p>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !error && prediction" class="fade-in">
+    <div class="header-card">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-100 mb-2">
+            {{ prediction.cryptoName }} Price Prediction
+          </h1>
+          <p class="text-gray-400 text-sm">
+            AI-powered LSTM neural network forecast
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <div class="badge">
+            <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+            </svg>
+            <span>LSTM Model</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-gray-800 p-4 rounded-xl shadow-lg mb-6">
+      <p class="text-gray-400 text-sm mb-3 font-medium">Prediction Timeframe</p>
+      <div class="flex flex-wrap gap-2">
+        <button
+          *ngFor="let days of daysAheadOptions"
+          (click)="onDaysAheadChange(days)"
+          [ngClass]="selectedDaysAhead === days ? 'timeframe-btn-active' : 'timeframe-btn'"
+          class="timeframe-btn-base">
+          {{ days }} {{ days === 1 ? 'Day' : 'Days' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-gray-800 p-6 rounded-xl shadow-lg mb-6">
+      <h3 class="text-xl font-semibold text-gray-100 mb-4 flex items-center">
+        <svg class="w-5 h-5 mr-2 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+        </svg>
+        Price Forecast
+      </h3>
+      <div class="chart-container">
+        <p-chart type="line" [data]="chartData" [options]="chartOptions" class="h-full"></p-chart>
+      </div>
+    </div>
+
+    <div class="bg-gray-800 p-6 rounded-xl shadow-lg mb-6">
+      <h3 class="text-xl font-semibold text-gray-100 mb-4 flex items-center">
+        <svg class="w-5 h-5 mr-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        Daily Predictions
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="predictions-table">
+          <thead>
+          <tr>
+            <th class="table-header">Date</th>
+            <th class="table-header text-right">Predicted Price</th>
+            <th class="table-header text-right">Confidence Range (95%)</th>
+            <th class="table-header text-center">Trend</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let pred of prediction.predictions; let i = index" class="table-row">
+            <td class="table-cell">
+              <div class="font-medium text-gray-200">{{ formatDate(pred.date) }}</div>
+              <div class="text-xs text-gray-500">Day {{ i + 1 }}</div>
+            </td>
+            <td class="table-cell text-right">
+              <span class="price-value">{{ formatCurrency(pred.predictedPrice) }}</span>
+            </td>
+            <td class="table-cell text-right">
+              <div class="text-gray-300 text-sm">
+                {{ formatCurrency(pred.confidence.lower, 0) }} - {{ formatCurrency(pred.confidence.upper, 0) }}
+              </div>
+              <div class="text-gray-500 text-xs mt-1">
+                ±{{ ((pred.confidence.upper - pred.confidence.lower) / pred.predictedPrice * 100 / 2) | number:'1.1-1' }}%
+              </div>
+            </td>
+            <td class="table-cell text-center">
+                <span [ngClass]="getTrendColor(pred.trend)" class="trend-badge">
+                  <span class="text-lg">{{ getTrendIcon(pred.trend) }}</span>
+                  {{ pred.trend }}
+                </span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+
+      <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+        <h3 class="text-xl font-semibold text-gray-100 mb-4 flex items-center">
+          <svg class="w-5 h-5 mr-2 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          Model Performance
+        </h3>
+        <div class="space-y-4">
+          <div class="metric-row">
+            <div>
+              <span class="text-gray-400 text-sm">R² Score</span>
+              <p class="text-xs text-gray-500 mt-0.5">{{ getMetricQuality('rSquared', prediction.metrics.rSquared) }}</p>
+            </div>
+            <span class="metric-value" [ngClass]="getMetricColor('rSquared', prediction.metrics.rSquared)">
+              {{ prediction.metrics.rSquared | number:'1.4-4' }}
+            </span>
+          </div>
+          <div class="metric-row">
+            <div>
+              <span class="text-gray-400 text-sm">MAPE (Error %)</span>
+              <p class="text-xs text-gray-500 mt-0.5">{{ getMetricQuality('mape', prediction.metrics.mape) }}</p>
+            </div>
+            <span class="metric-value" [ngClass]="getMetricColor('mape', prediction.metrics.mape)">
+              {{ formatPercentage(prediction.metrics.mape) }}
+            </span>
+          </div>
+          <div class="metric-row">
+            <span class="text-gray-400 text-sm">RMSE</span>
+            <span class="metric-value">{{ formatCurrency(prediction.metrics.rmse, 2) }}</span>
+          </div>
+          <div class="metric-row border-b-0">
+            <span class="text-gray-400 text-sm">MAE</span>
+            <span class="metric-value">{{ formatCurrency(prediction.metrics.mae, 2) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+        <h3 class="text-xl font-semibold text-gray-100 mb-4 flex items-center">
+          <svg class="w-5 h-5 mr-2 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          Training Information
+        </h3>
+        <div class="space-y-4">
+          <div class="metric-row">
+            <span class="text-gray-400 text-sm">Training Loss</span>
+            <span class="metric-value">{{ prediction.metrics.trainingLoss | number:'1.6-6' }}</span>
+          </div>
+          <div class="metric-row">
+            <span class="text-gray-400 text-sm">Validation Loss</span>
+            <span class="metric-value">{{ prediction.metrics.validationLoss | number:'1.6-6' }}</span>
+          </div>
+          <div class="metric-row">
+            <span class="text-gray-400 text-sm">Epochs Trained</span>
+            <span class="metric-value">{{ prediction.metrics.epochsTrained }}</span>
+          </div>
+          <div class="metric-row">
+            <span class="text-gray-400 text-sm">Lookback Period</span>
+            <span class="metric-value">{{ prediction.lookbackPeriod }} days</span>
+          </div>
+          <div class="metric-row border-b-0">
+            <span class="text-gray-400 text-sm">Last Trained</span>
+            <span class="metric-value text-sm">{{ formatDate(prediction.trainedOn) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-800 p-6 rounded-xl shadow-lg" *ngIf="sentiment">
+        <h3 class="text-xl font-semibold text-gray-100 mb-4 flex items-center">
+          <svg class="w-5 h-5 mr-2 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+          Market Sentiment
+        </h3>
+
+        <div class="flex flex-col h-full justify-between">
+          <div class="mb-4">
+            <div class="flex justify-between items-end mb-2">
+              <span class="text-gray-400 text-sm">Market Mood</span>
+              <span class="text-lg font-bold" [ngClass]="getSentimentColor(sentiment.aggregatedScore)">
+                        {{ getSentimentLabel(sentiment.aggregatedScore) }}
+                    </span>
+            </div>
+
+            <div class="w-full bg-gray-700 rounded-full h-4 relative overflow-hidden">
+              <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-gray-500 z-10"></div>
+
+              <div class="h-full transition-all duration-500 ease-out"
+                   [ngClass]="getSentimentBgColor(sentiment.aggregatedScore)"
+                   [style.width.%]="getSentimentPercentage(sentiment.aggregatedScore)">
+              </div>
+            </div>
+            <div class="flex justify-between text-xs text-gray-500 mt-1">
+              <span>Bearish (-1)</span>
+              <span>Neutral (0)</span>
+              <span>Bullish (+1)</span>
+            </div>
+          </div>
+
+          <div class="bg-gray-700/50 rounded-lg p-3">
+            <div class="metric-row border-b border-gray-600 pb-2 mb-2">
+              <span class="text-gray-400 text-sm">Aggregated Score</span>
+              <span class="font-mono" [ngClass]="getSentimentColor(sentiment.aggregatedScore)">
+                        {{ sentiment.aggregatedScore | number:'1.4-4' }}
+                    </span>
+            </div>
+            <div class="space-y-2">
+              <p class="text-xs text-gray-400 mb-1">Signal Sources:</p>
+              <div *ngFor="let result of sentiment.rawResults" class="flex justify-between items-center text-sm">
+                <span class="text-gray-300">{{ result.label }}</span>
+                <span [ngClass]="getSentimentColor(result.score)">
+                            {{ result.score | number:'1.2-2' }}
+                        </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer-card">
+      <div class="flex items-start gap-3">
+        <svg class="w-5 h-5 text-yellow-400 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+        </svg>
+        <div>
+          <p class="text-yellow-400 font-semibold text-sm mb-1">Disclaimer</p>
+          <p class="text-gray-400 text-xs leading-relaxed">
+            These predictions and sentiment scores are generated by AI models and should not be considered financial advice.
+            Cryptocurrency markets are highly volatile. Always do your own research.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

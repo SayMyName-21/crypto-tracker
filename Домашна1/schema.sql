@@ -2,7 +2,7 @@ create table if not exists Cryptocurrencies
 (
     Id int primary key generated always as identity,
     Symbol varchar(20) not null
-)
+);
 
 CREATE TABLE IF NOT EXISTS CryptocurrencyPrices (
     CryptocurrencyId int,

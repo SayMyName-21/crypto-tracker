@@ -1,0 +1,339 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Market Tracker Mockup (1000 Currencies)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Configure Tailwind to use the Inter font */
+        :root {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for better visibility on dark backgrounds */
+        .styled-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .styled-scroll::-webkit-scrollbar-thumb {
+            background-color: #4b5563;
+            border-radius: 4px;
+        }
+        .styled-scroll::-webkit-scrollbar-track {
+            background-color: #1f2937;
+        }
+        /* Simple graph placeholder styling */
+        .graph-placeholder {
+            height: 300px;
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0) 100%);
+            border: 1px solid #10b981;
+            position: relative;
+            overflow: hidden;
+        }
+        .graph-placeholder::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(156, 163, 175, 0.3); /* Dotted line simulation */
+        }
+        /* Style for the simulated price line */
+        .simulated-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%; /* Starting point */
+            background: transparent;
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolyline points='0%2C90 10%2C50 20%2C80 30%2C20 40%2C60 50%2C10 60%2C70 70%2C30 80%2C95 90%2C40 100%2C75' fill='none' stroke='%2310b981' stroke-width='2'/%3E%3C/svg%3E");
+            mask-size: 100% 100%;
+            mask-repeat: no-repeat;
+            background-color: #10b981;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 min-h-screen">
+
+<!-- Main Application Container -->
+<div id="app" class="max-w-7xl mx-auto p-4 md:p-8">
+    <!-- Header -->
+    <header class="mb-8 border-b border-gray-700 pb-4">
+        <h1 class="text-3xl font-extrabold text-green-400">Crypto 1000 Tracker</h1>
+        <p id="page-title" class="text-gray-400 mt-1"></p>
+    </header>
+
+    <!-- Dynamic Content Area -->
+    <div id="content">
+        <!-- Content will be injected here by JavaScript -->
+    </div>
+
+</div>
+
+<script>
+    // Global state variables
+    let cryptocurrencies = [];
+    let selectedCurrency = null;
+    let view = 'list'; // 'list' or 'detail'
+
+    const contentDiv = document.getElementById('content');
+    const pageTitle = document.getElementById('page-title');
+
+    // --- Utility Functions ---
+
+    // Helper to format large numbers (e.g., Market Cap)
+    function formatNumber(num) {
+        return new Intl.NumberFormat('en-US', {
+            notation: 'compact',
+            compactDisplay: 'short',
+            maximumFractionDigits: 1
+        }).format(num);
+    }
+
+    // Helper to format currency (e.g., Price, Market Cap)
+    function formatCurrency(num, decimals = 2) {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+        }).format(num);
+    }
+
+    // Helper for generating mock data
+    function generateMockData(count) {
+        const data = [];
+        const baseNames = ["Coin", "Token", "Protocol", "Chain", "Finance", "Labs", "Network"];
+        const prefixes = ["Alpha", "Beta", "Zen", "Neo", "Quantum", "Hyper", "Terra", "Luna", "Sol", "Aero"];
+        const symbols = ["ABC", "XYZ", "QRT", "LMN", "PQR", "STU", "VWX", "YZA", "BCD", "EFG"];
+
+        for (let i = 1; i <= count; i++) {
+            const prefix = prefixes[i % prefixes.length];
+            const baseName = baseNames[Math.floor(Math.random() * baseNames.length)];
+            const name = `${prefix}${baseName}${i > 10 ? ' ' + Math.floor(Math.random() * 99) : ''}`;
+            const symbol = i <= 10 ? ["BTC", "ETH", "SOL", "BNB", "XRP", "ADA", "DOGE", "AVAX", "DOT", "MATIC"][i - 1] :
+                `${symbols[Math.floor(Math.random() * symbols.length)]}${i}`;
+
+            const rankFactor = 1 / Math.log(i + 1);
+            const basePrice = 10000 * rankFactor * (0.5 + Math.random());
+            const price = Math.max(0.0001, basePrice);
+            const marketCap = 100000000000 * rankFactor * (0.5 + Math.random());
+            const volume24h = marketCap * (0.01 + Math.random() * 0.05);
+            const change24h = (Math.random() * 6) - 3; // -3% to +3%
+            const supply = Math.round(marketCap / price * (0.8 + Math.random() * 0.4));
+
+            data.push({
+                rank: i,
+                name,
+                symbol,
+                price,
+                marketCap,
+                volume24h,
+                change24h,
+                supply
+            });
+        }
+        return data;
+    }
+
+    // --- View Rendering Functions ---
+
+    function renderListPage() {
+        pageTitle.textContent = "Top 1000 Cryptocurrencies by Market Cap";
+
+        let html = `
+                <div class="bg-gray-800 rounded-xl shadow-2xl overflow-hidden styled-scroll">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-700">
+                            <thead class="bg-gray-700 sticky top-0 z-10">
+                                <tr>
+                                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider w-12">#</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">Price</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider hidden sm:table-cell">24h %</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider hidden md:table-cell">Market Cap</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider hidden lg:table-cell">Volume (24h)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-700 max-h-[80vh] overflow-y-auto">
+            `;
+
+        // Loop through all 1000 currencies (The user can scroll through the entire list)
+        cryptocurrencies.forEach(crypto => {
+            const changeClass = crypto.change24h >= 0 ? 'text-green-400' : 'text-red-400';
+            const changeIcon = crypto.change24h >= 0 ? '▲' : '▼';
+            const priceDecimals = crypto.price >= 1 ? 2 : 4;
+
+            html += `
+                    <tr class="hover:bg-gray-700 cursor-pointer transition-colors duration-150" data-symbol="${crypto.symbol}">
+                        <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-gray-400">${crypto.rank}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-semibold text-gray-100">${crypto.name}</div>
+                            <div class="text-xs text-gray-500">${crypto.symbol}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-gray-100">${formatCurrency(crypto.price, priceDecimals)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-medium ${changeClass} hidden sm:table-cell">
+                            ${changeIcon} ${Math.abs(crypto.change24h).toFixed(2)}%
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-300 hidden md:table-cell">${formatNumber(crypto.marketCap)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-500 hidden lg:table-cell">${formatNumber(crypto.volume24h)}</td>
+                    </tr>
+                `;
+        });
+
+        html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="text-center text-sm text-gray-500 mt-4 p-4">
+                    Showing 1 - 1000 of 1000 results. Scroll to view more.
+                </div>
+            `;
+
+        contentDiv.innerHTML = html;
+
+        // Attach click event listeners to rows
+        contentDiv.querySelectorAll('tr[data-symbol]').forEach(row => {
+            row.addEventListener('click', () => {
+                const symbol = row.getAttribute('data-symbol');
+                showDetail(symbol);
+            });
+        });
+    }
+
+    function renderDetailPage(currency) {
+        pageTitle.textContent = `${currency.name} (${currency.symbol}) Details`;
+        const changeClass = currency.change24h >= 0 ? 'text-green-400' : 'text-red-400';
+        const priceDecimals = currency.price >= 1 ? 2 : 4;
+
+        const html = `
+                <button id="back-button" class="flex items-center text-sm font-medium text-green-400 hover:text-green-300 mb-6 transition-colors duration-200 p-2 -ml-2">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    Back to Market List
+                </button>
+
+                <!-- Key Metrics Card -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                        <p class="text-gray-400 text-sm mb-1">Current Price</p>
+                        <h2 class="text-3xl font-bold text-gray-100">${formatCurrency(currency.price, priceDecimals)}</h2>
+                        <p class="text-sm font-medium ${changeClass} mt-1">${currency.change24h.toFixed(2)}% (24h)</p>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                        <p class="text-gray-400 text-sm mb-1">Market Cap</p>
+                        <h2 class="text-2xl font-bold text-gray-100">${formatCurrency(currency.marketCap, 0)}</h2>
+                        <p class="text-sm text-gray-500 mt-1">Rank #${currency.rank}</p>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                        <p class="text-gray-400 text-sm mb-1">24h Trading Volume</p>
+                        <h2 class="text-2xl font-bold text-gray-100">${formatCurrency(currency.volume24h, 0)}</h2>
+                        <p class="text-sm text-gray-500 mt-1">Total Trading Activity</p>
+                    </div>
+                </div>
+
+                <!-- Price Graph Area -->
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg mb-8">
+                    <h3 class="text-xl font-semibold text-gray-100 mb-4">Price History (7 Days)</h3>
+                    <div class="graph-placeholder rounded-lg">
+                        <!-- Simulated Price Line -->
+                        <div class="simulated-line"></div>
+                        <div class="absolute top-2 right-2 text-2xl font-mono text-green-400">📈</div>
+                        <div class="absolute bottom-2 left-4 text-xs text-gray-500">Day 1</div>
+                        <div class="absolute bottom-2 right-4 text-xs text-gray-500">Day 7</div>
+                        <div class="absolute top-2 left-4 text-xs text-gray-500">High Price</div>
+                    </div>
+                    <div class="flex justify-center mt-4 space-x-2">
+                        <button class="px-3 py-1 text-xs bg-green-600 rounded-full text-white">7D</button>
+                        <button class="px-3 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded-full text-gray-300">24H</button>
+                        <button class="px-3 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded-full text-gray-300">1M</button>
+                        <button class="px-3 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded-full text-gray-300">ALL</button>
+                    </div>
+                </div>
+
+                <!-- Additional Details Table -->
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold text-gray-100 mb-4">Tokenomics & Supply</h3>
+                    <div class="divide-y divide-gray-700">
+                        <div class="flex justify-between py-3">
+                            <span class="text-gray-400">Circulating Supply</span>
+                            <span class="font-medium text-gray-100">${new Intl.NumberFormat('en-US').format(currency.supply)} ${currency.symbol}</span>
+                        </div>
+                        <div class="flex justify-between py-3">
+                            <span class="text-gray-400">Max Supply</span>
+                            <span class="font-medium text-gray-100">${new Intl.NumberFormat('en-US').format(Math.round(currency.supply * (1 + Math.random() * 0.5)))} ${currency.symbol}</span>
+                        </div>
+                        <div class="flex justify-between py-3">
+                            <span class="text-gray-400">All-Time High</span>
+                            <span class="font-medium text-gray-100">${formatCurrency(currency.price * (1.1 + Math.random() * 0.2), priceDecimals)}</span>
+                        </div>
+                        <div class="flex justify-between py-3">
+                            <span class="text-gray-400">Blockchain</span>
+                            <span class="font-medium text-gray-100">Simulated Layer 1 Protocol</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        contentDiv.innerHTML = html;
+
+        // Attach back button event
+        document.getElementById('back-button').addEventListener('click', showList);
+    }
+
+
+    // --- State/Router Functions ---
+
+    function showList() {
+        view = 'list';
+        selectedCurrency = null;
+        renderListPage();
+        // Update URL for a cleaner mockup feel
+        history.pushState(null, '', '/');
+    }
+
+    function showDetail(symbol) {
+        const currency = cryptocurrencies.find(c => c.symbol === symbol);
+        if (currency) {
+            view = 'detail';
+            selectedCurrency = currency;
+            renderDetailPage(currency);
+            // Update URL for a cleaner mockup feel
+            history.pushState({ symbol }, '', `/detail/${symbol}`);
+        } else {
+            showList();
+        }
+    }
+
+    // Handle browser back/forward buttons (optional but nice for a mockup)
+    window.addEventListener('popstate', (event) => {
+        const path = window.location.pathname;
+        if (path.startsWith('/detail/') && event.state?.symbol) {
+            showDetail(event.state.symbol);
+        } else {
+            showList();
+        }
+    });
+
+    // --- Initialization ---
+    function init() {
+        // 1. Generate 1000 mock data points
+        cryptocurrencies = generateMockData(1000);
+
+        // 2. Check current URL and render the correct page
+        const path = window.location.pathname;
+        if (path.startsWith('/detail/')) {
+            const symbol = path.split('/').pop();
+            showDetail(symbol);
+        } else {
+            showList();
+        }
+    }
+
+    init();
+</script>
+</body>
+</html>

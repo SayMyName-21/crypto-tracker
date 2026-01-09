@@ -65,9 +65,7 @@ async def main():
         logger.warning("Кастрење на базата на податоци...")
         pool = await get_db_pool()
         async with pool.acquire() as conn:
-            # Truncate prices table first (due to foreign key)
             await conn.execute("TRUNCATE TABLE CryptocurrencyPrices;")
-            # Optionally truncate cryptocurrencies table as well
             await conn.execute("TRUNCATE TABLE Cryptocurrencies CASCADE;")
         logger.info("(V) Базата на податоци се скастрена")
         await pool.close()

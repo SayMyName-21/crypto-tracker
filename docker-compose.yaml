@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: crypto_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: crypto_data
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./Домашна1/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+
+  backend:
+    build:
+      context: ./Домашна4/Project/WebApplication
+      dockerfile: Dockerfile
+    container_name: crypto_backend
+    depends_on:
+      - postgres
+    environment:
+      ASPNETCORE_URLS: http://0.0.0.0:5185
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=crypto_data;Username=postgres;Password=postgres
+    ports:
+      - "5185:5185"
+
+  frontend:
+    build:
+      context: ./Домашна4/Project/client
+      dockerfile: Dockerfile
+    container_name: crypto_frontend
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+
+  analysis:
+    build:
+      context: ./Домашна4
+      dockerfile: Dockerfile.fastapi
+    container_name: crypto_analysis
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
