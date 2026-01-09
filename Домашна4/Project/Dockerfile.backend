@@ -1,0 +1,22 @@
+# ===== Build stage =====
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Copy everything inside Project folder (WebApplication + Domain + Repository + Service + Project.sln)
+COPY . .
+
+# Restore all projects in the solution
+RUN dotnet restore Project.sln
+
+# Publish the WebApplication project
+RUN dotnet publish WebApplication/WebApplication.csproj -c Release -o /app/out
+
+# ===== Runtime stage =====
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+
+COPY --from=build /app/out .
+
+EXPOSE 5185
+
+ENTRYPOINT ["dotnet", "WebApplication.dll"]

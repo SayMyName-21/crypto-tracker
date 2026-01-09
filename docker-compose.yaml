@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   postgres:
     image: postgres:16
@@ -17,13 +15,13 @@ services:
 
   backend:
     build:
-      context: ./Домашна4/Project/WebApplication
-      dockerfile: Dockerfile
+      context: ./Домашна4/Project
+      dockerfile: Dockerfile.backend
     container_name: crypto_backend
     depends_on:
       - postgres
     environment:
-      ASPNETCORE_URLS: http://0.0.0.0:5185
+      ASPNETCORE_URLS: http://+:5185
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=crypto_data;Username=postgres;Password=postgres
     ports:
       - "5185:5185"
