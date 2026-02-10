@@ -1,3 +1,10 @@
 # ignores added by epsill0n (tidy)
 /.idea
+
+microservices.aux
+microservices.bbl
+microservices.blg
+microservices.log
+microservices.out
+microservices.synctex.gz
 #

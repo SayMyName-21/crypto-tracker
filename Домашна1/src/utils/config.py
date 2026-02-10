@@ -1,12 +1,14 @@
 from pydantic_settings import BaseSettings
 from typing import Optional
+import os
 
 class Settings(BaseSettings):
-    db_host: str = "localhost"
-    db_port: int = 5432
-    db_name: str = "cryptocurrencies"
-    db_user: str = "postgres"
-    db_password: str = "psqladmin"
+    # template
+    db_host: str = os.getenv("DB_HOST", "postgres")
+    db_port: int = int(os.getenv("DB_PORT", "5432"))
+    db_name: str = os.getenv("DB_NAME", "crypto_data")
+    db_user: str = os.getenv("DB_USER", "postgres")
+    db_password: str = os.getenv("DB_PASSWORD", "postgres")
     
     exchange_id: str = "binance"
     api_key: Optional[str] = None
@@ -23,5 +25,6 @@ class Settings(BaseSettings):
     
     class Config:
         env_file = ".env"
+        case_sensitive = False
 
 settings = Settings()

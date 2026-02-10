@@ -8,10 +8,32 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: crypto_data
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./Домашна1/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  data-loader:
+    build:
+      context: ./Домашна1
+      dockerfile: Dockerfile
+    container_name: crypto_loader
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: crypto_data
+    command: python3 -m src.main --max-symbols 1000
 
   backend:
     build:
@@ -19,22 +41,13 @@ services:
       dockerfile: Dockerfile.backend
     container_name: crypto_backend
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
       ASPNETCORE_URLS: http://+:5185
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=crypto_data;Username=postgres;Password=postgres
     ports:
       - "5185:5185"
-
-  frontend:
-    build:
-      context: ./Домашна4/Project/client
-      dockerfile: Dockerfile
-    container_name: crypto_frontend
-    ports:
-      - "4200:4200"
-    depends_on:
-      - backend
 
   analysis:
     build:
@@ -44,7 +57,14 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: crypto_data
 
 volumes:
   pgdata:

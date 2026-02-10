@@ -1,0 +1,133 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{macedonian}
+\setmainfont{Liberation Serif}
+\setmonofont{DejaVu Sans Mono}
+
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\geometry{margin=2.5cm}
+
+\title{Микросервисна Архитектура на Систем за Крипто Податоци}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Вовед}
+
+Овој документ ја опишува архитектурата на систем базиран на микросервиси за обработка и анализа на криптовалутни податоци. Системот е контејнеризиран со Docker и оркестриран преку Docker Compose.
+
+Архитектурата се состои од:
+\begin{itemize}
+    \item PostgreSQL база на податоци
+    \item Data Loader сервис (Python)
+    \item Backend сервис (ASP.NET Core)
+    \item Analysis сервис (FastAPI)
+\end{itemize}
+
+\section{Општ Преглед на Архитектурата}
+
+Секој сервис работи во посебен Docker контејнер и комуницира преку интерна Docker мрежа. PostgreSQL служи како централен слој за перзистенција на податоците.
+
+\section{Опис на Сервисите}
+
+\subsection{PostgreSQL (Инфраструктурна Компонента)}
+
+PostgreSQL претставува централна база на податоци на системот.
+
+\textbf{Главни карактеристики:}
+\begin{itemize}
+    \item Верзија: PostgreSQL 16
+    \item База: \texttt{crypto\_data}
+    \item Перзистентен волумен: \texttt{pgdata}
+    \item Иницијализација преку \texttt{schema.sql}
+    \item Health check со \texttt{pg\_isready}
+\end{itemize}
+
+Важно е да се напомене дека базата на податоци не се смета за микросервис, туку за инфраструктурна компонента.
+
+\subsection{Data Loader Сервис}
+
+Data Loader сервисот е имплементиран во Python и е задолжен за внесување на податоци во базата.
+
+\textbf{Одговорности:}
+\begin{itemize}
+    \item Преземање криптовалутни податоци
+    \item Трансформација и обработка
+    \item Внесување во PostgreSQL
+    \item Ограничување до 1000 симболи по извршување
+\end{itemize}
+
+Сервисот се стартува само откако базата е во „здрава состојба“ (healthy state).
+
+\subsection{Backend Сервис}
+
+Backend сервисот е развиен со ASP.NET Core и претставува главен API слој на системот.
+
+\textbf{Одговорности:}
+\begin{itemize}
+    \item Обезбедување REST API
+    \item Имплементација на бизнис логика
+    \item Комуникација со PostgreSQL
+\end{itemize}
+
+Сервисот работи на порт 5185 и користи connection string за поврзување со базата.
+
+\subsection{Analysis Сервис}
+
+Analysis сервисот е имплементиран со FastAPI и е наменет за аналитичка обработка на податоците.
+
+\textbf{Одговорности:}
+\begin{itemize}
+    \item Извршување аналитички пресметки
+    \item Обезбедување аналитички API endpoints
+    \item Извршување напредни SQL прашања
+\end{itemize}
+
+Работи на порт 8000 и функционира независно од Backend сервисот.
+
+\section{Микросервисни Карактеристики}
+
+Архитектурата ги следи основните принципи на микросервиси:
+
+\begin{enumerate}
+    \item \textbf{Независна деплојација} -- Секој сервис има сопствен Dockerfile.
+    \item \textbf{Една одговорност} -- Секој сервис има јасно дефинирана функција.
+    \item \textbf{Изолација} -- Секој сервис работи во посебен контејнер.
+    \item \textbf{Комуникација преку мрежа} -- Сервисите комуницираат преку Docker network.
+\end{enumerate}
+
+\section{Архитектурни Карактеристики}
+
+Системот користи заедничка база на податоци за повеќе сервиси.
+
+\textbf{Предности:}
+\begin{itemize}
+    \item Поедноставена архитектура
+    \item Полесна конзистентност на податоците
+    \item Намалена комплексност
+\end{itemize}
+
+\textbf{Недостатоци:}
+\begin{itemize}
+    \item Потенцијално поголема поврзаност помеѓу сервисите
+    \item Потешка независна еволуција на шемата
+    \item Отстапување од принципот ``една база по сервис''
+\end{itemize}
+
+\section{Заклучок}
+
+Овој систем претставува микросервисна архитектура со јасно поделени одговорности помеѓу сервисите за внесување податоци, бизнис логика и анализа.
+
+Иако користи заедничка база на податоци, архитектурата е модуларна, скалабилна и погодна за академски или средни проекти поврзани со обработка на криптовалутни податоци.
+
+\end{document}
